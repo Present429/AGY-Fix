@@ -1,0 +1,27 @@
+# Build outputs & intermediate artifacts
+build/
+dist/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Local tooling & workspace memory
+.tools/
+.workbuddy/
+
+# Internal session logs, research scripts & nested upstream snapshot (may contain local paths/IPs)
+docs/upstream-open-antigravity-patcher/
+docs/research/
+docs/PROJECT_SUMMARY.md
+docs/HANDOFF-dynamic-adaptation.md
+docs/FIX-2.40-manager-gate.md
+docs/screenshots/
+
+# Runtime & backup files
+*.agybak
+*.log
+*.tmp
+*.miora
+.DS_Store
+Thumbs.db
