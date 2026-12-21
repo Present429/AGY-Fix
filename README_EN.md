@@ -101,6 +101,8 @@ AGY-Fix/
 
 ## Run & Build from Source
 
+Releases are standalone and require none of the tools below; the commands here are only for running from source or rebuilding the packages.
+
 ```powershell
 # Run from source (requires Python with Tkinter and Pillow)
 python src/AGYFix.py

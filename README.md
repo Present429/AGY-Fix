@@ -103,6 +103,8 @@ AGY-Fix/
 
 ## 从源码运行与构建
 
+直接下载 Releases 中的安装包或便携版即可运行，无需安装以下环境；下文仅用于从源码运行或自行重新打包。
+
 ```powershell
 # 运行源码（需要带 Tkinter 的 Python 与 Pillow）
 python src/AGYFix.py

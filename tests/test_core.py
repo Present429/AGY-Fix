@@ -510,6 +510,44 @@ def main():
         ok &= fix.disclaimer_text().startswith("AGY Fix 免责声明")
         print("  zh/en target titles, buttons, analysis reasons and disclaimers OK")
 
+        # ---- version compare & update metadata ----
+        print("\n== update helper ==")
+        ok &= fix.parse_version_tuple("v1.0.0") == (1, 0, 0)
+        ok &= fix.parse_version_tuple("1.2.3-beta.1") == (1, 2, 3)
+        ok &= fix.is_newer_version("1.0.1", "1.0.0") is True
+        ok &= fix.is_newer_version("v1.1.0", "1.0.9") is True
+        ok &= fix.is_newer_version("1.0.0", "1.0.0") is False
+        ok &= fix.is_newer_version("0.9.9", "1.0.0") is False
+        ok &= fix.REPO_URL == "https://github.com/Present429/AGY-Fix"
+        ok &= fix.ISSUES_URL.startswith(fix.REPO_URL)
+        ok &= fix.RELEASES_API_URL.startswith("https://api.github.com/")
+        ok &= fix.open_url_safe("http://example.com") is False
+        print("  version comparison & repo/url guards OK")
+
+        # ---- network latency tiers & summary ----
+        print("\n== network latency tiers ==")
+        ok &= fix.classify_latency(120) == "excellent"
+        ok &= fix.classify_latency(300) == "excellent"
+        ok &= fix.classify_latency(301) == "good"
+        ok &= fix.classify_latency(800) == "good"
+        ok &= fix.classify_latency(1200) == "fair"
+        ok &= fix.classify_latency(2400) == "poor"
+        ok &= fix.classify_latency(3500) == "severe"
+        ok &= fix.classify_latency(None) == "fail"
+        s_sev = fix.summarize_network_results([
+            {"ok": True, "ms": 200},
+            {"ok": True, "ms": 4200},
+        ])
+        ok &= s_sev["overall"] == "severe" and s_sev["max_ms"] == 4200 and s_sev["avg_ms"] == 2200
+        s_part = fix.summarize_network_results([
+            {"ok": True, "ms": 400},
+            {"ok": False, "ms": None},
+        ])
+        ok &= s_part["overall"] == "partial" and s_part["bad"] == 1 and s_part["avg_ms"] == 400
+        s_all = fix.summarize_network_results([{"ok": False, "ms": None}])
+        ok &= s_all["overall"] == "all_bad" and s_all["avg_ms"] is None
+        print("  latency classification & summary OK")
+
         print("\n" + ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
     finally:

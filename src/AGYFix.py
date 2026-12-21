@@ -48,6 +48,10 @@ LOCALAPPDATA = os.environ.get("LOCALAPPDATA", "")
 APPDATA = os.environ.get("APPDATA", "")
 
 APP_VERSION = "1.0.0"  # 开发期间版本号保持 1.0.0
+REPO_URL = "https://github.com/Present429/AGY-Fix"
+ISSUES_URL = f"{REPO_URL}/issues"
+RELEASES_URL = f"{REPO_URL}/releases"
+RELEASES_API_URL = "https://api.github.com/repos/Present429/AGY-Fix/releases/latest"
 SUPPORTED_LANGS = ("zh", "en")
 LANG = "zh"  # 当前界面语言：zh / en（运行时可切换）
 UI_SCALE = 1.0  # 高 DPI 缩放系数（运行时按系统 DPI 计算，所有像素尺寸统一乘以该系数）
@@ -317,10 +321,22 @@ STRINGS = {
         "log_copy_failed": "复制失败：{e}",
         "log_open_dir_failed": "无法打开目录：{e}",
         "log_error_line": "✗ {title}：{msg}",
-        "log_net_start": "开始网络自检（TLS 握手到 Google 端点，6 秒超时）…",
+        "log_net_start": "开始网络自检（TLS 握手到 Google 端点，{to}s 超时）…",
         "log_net_ok_summary": "网络自检通过：Google 端点全部可达。",
-        "log_net_all_bad": "全部不可达：多半是代理/节点/网络问题，不是补丁问题。",
-        "log_net_partial": "部分不可达（{bad}/{total}）：链路不稳定或节点丢包，可尝试切换节点。",
+        "log_net_excellent": "网络极佳（平均 {avg} ms，最高 {max} ms）：Google 端点全部高速可达，无需更换线路。",
+        "log_net_good": "网络良好（平均 {avg} ms，最高 {max} ms）：Google 端点全部可达，连接较稳定。",
+        "log_net_fair": "网络偏慢（平均 {avg} ms，最高 {max} ms）：基本可用但响应偏慢，如需更流畅体验可尝试切换更近节点或线路。",
+        "log_net_poor": "网络较差（平均 {avg} ms，最高 {max} ms）：延迟偏高且可能不稳定，易卡顿或偶发超时，建议更换低延迟线路/节点。",
+        "log_net_severe": "网络极不稳定（平均 {avg} ms，最高 {max} ms）：虽完成握手但延迟过高，实际使用极易超时或断连，强烈建议立即更换线路/节点。",
+        "log_net_all_bad": "全部不可达：多半是代理/节点/防火墙问题，不是补丁问题。建议检查代理开关并更换可用线路。",
+        "log_net_partial": "部分不可达（{bad}/{total}）：链路不稳定或节点丢包，建议更换更稳定的线路/节点后重试。",
+        "log_net_partial_with_ms": "部分不可达（{bad}/{total}，可达端点平均 {avg} ms / 最高 {max} ms）：链路存在丢包或波动，建议更换更稳定的线路/节点后重试。",
+        "net_tier_excellent": "极佳",
+        "net_tier_good": "良好",
+        "net_tier_fair": "偏慢",
+        "net_tier_poor": "较差",
+        "net_tier_severe": "极差",
+        "net_tier_fail": "不可达",
         "dlg_settings_title": "设置",
         "settings_heading": "应用设置",
         "settings_lang_title": "界面语言 / Interface Language",
@@ -328,6 +344,24 @@ STRINGS = {
         "settings_note": "配置文件：{path}",
         "settings_close": "关闭",
         "settings_current": "当前语言",
+        "settings_about_title": "项目与更新",
+        "settings_repo_label": "GitHub 仓库：",
+        "settings_version_label": "当前版本：v{ver}",
+        "settings_check_update": "检查更新",
+        "settings_checking_update": "正在检查更新…",
+        "settings_update_latest": "已是最新版本（v{ver}）",
+        "settings_update_found": "发现新版本：v{latest}（当前 v{cur}）",
+        "settings_update_fail": "检查更新失败：{err}",
+        "settings_open_release": "前往下载",
+        "tip_update": "仅在主动点击时通过 HTTPS 请求 GitHub Releases API 查询最新版本，不上传任何本地信息。",
+        "fb_title": "遇到未知错误",
+        "fb_heading": "似乎遇到了未知的错误",
+        "fb_body": "AGY Fix 无法完成补丁（可能是目标程序已更新导致当前补丁方法失效）。\n是否愿意前往 GitHub 仓库提交反馈？点击“是”将在默认浏览器中打开仓库链接：\n{url}",
+        "fb_detail_label": "错误详情：",
+        "fb_yes": "是，前往反馈",
+        "fb_no": "否",
+        "fb_copy_diag": "复制诊断信息",
+        "fb_copied": "已复制到剪贴板",
         "msg_restore_title": "还原备份",
         "msg_restore_no_backup": "没有可用的备份文件。",
         "msg_restore_confirm": "将用 {bak} 覆盖 {path}，\n恢复为打补丁前的原版文件。继续吗？",
@@ -562,10 +596,22 @@ STRINGS = {
         "log_copy_failed": "Copy failed: {e}",
         "log_open_dir_failed": "Cannot open folder: {e}",
         "log_error_line": "✗ {title}: {msg}",
-        "log_net_start": "Running network check (TLS handshake to Google endpoints, 6s timeout)…",
+        "log_net_start": "Running network check (TLS handshake to Google endpoints, {to}s timeout)…",
         "log_net_ok_summary": "Network check passed: all Google endpoints are reachable.",
-        "log_net_all_bad": "All endpoints unreachable: likely a proxy/node/network issue, not a patch issue.",
-        "log_net_partial": "Partially unreachable ({bad}/{total}): unstable route or packet loss — try another node.",
+        "log_net_excellent": "Excellent network (avg {avg} ms, max {max} ms): all Google endpoints are fast and reachable.",
+        "log_net_good": "Good network (avg {avg} ms, max {max} ms): all Google endpoints are reachable and stable.",
+        "log_net_fair": "Fair / slow network (avg {avg} ms, max {max} ms): usable but sluggish; consider switching to a closer node or route.",
+        "log_net_poor": "Poor / high latency (avg {avg} ms, max {max} ms): unstable connection that may lag or time out; switching route/node is recommended.",
+        "log_net_severe": "Severely unstable network (avg {avg} ms, max {max} ms): extreme latency even though handshake finished — likely to time out in real use; switch route/node immediately.",
+        "log_net_all_bad": "All endpoints unreachable: likely a proxy/node/firewall issue, not a patch issue. Check your proxy and switch to a working route.",
+        "log_net_partial": "Partially unreachable ({bad}/{total}): unstable route or packet loss — switch to a more stable node/route and retry.",
+        "log_net_partial_with_ms": "Partially unreachable ({bad}/{total}, reachable avg {avg} ms / max {max} ms): unstable route or packet loss — switch to a more stable node/route and retry.",
+        "net_tier_excellent": "Excellent",
+        "net_tier_good": "Good",
+        "net_tier_fair": "Fair",
+        "net_tier_poor": "Poor",
+        "net_tier_severe": "Severe",
+        "net_tier_fail": "Unreachable",
         "dlg_settings_title": "Settings",
         "settings_heading": "Application Settings",
         "settings_lang_title": "界面语言 / Interface Language",
@@ -573,6 +619,24 @@ STRINGS = {
         "settings_note": "Config file: {path}",
         "settings_close": "Close",
         "settings_current": "Current language",
+        "settings_about_title": "Repository & Updates",
+        "settings_repo_label": "GitHub Repository:",
+        "settings_version_label": "Current version: v{ver}",
+        "settings_check_update": "Check for Updates",
+        "settings_checking_update": "Checking for updates…",
+        "settings_update_latest": "You're up to date (v{ver})",
+        "settings_update_found": "New version available: v{latest} (current v{cur})",
+        "settings_update_fail": "Update check failed: {err}",
+        "settings_open_release": "Open Release",
+        "tip_update": "Only queries GitHub Releases API over HTTPS when clicked; no local data is uploaded.",
+        "fb_title": "Unexpected Error",
+        "fb_heading": "An Unknown Error Occurred",
+        "fb_body": "AGY Fix could not complete patching (the target app may have updated and invalidated the current patch method).\nWould you like to send feedback on the GitHub repository? Clicking \"Yes\" will open the repository link in your default browser:\n{url}",
+        "fb_detail_label": "Details:",
+        "fb_yes": "Yes, Report Issue",
+        "fb_no": "No",
+        "fb_copy_diag": "Copy Diagnostics",
+        "fb_copied": "Copied to clipboard",
         "msg_restore_title": "Restore Backup",
         "msg_restore_no_backup": "No backup file is available.",
         "msg_restore_confirm": "This will overwrite {path} with {bak}\nto restore the original pre-patch file. Continue?",
@@ -1847,6 +1911,73 @@ def external_rules_count() -> int:
     return _RULES_APPLIED
 
 
+def parse_version_tuple(ver: str) -> Tuple[int, ...]:
+    """提取版本号中的数字段（忽略前导 v/V 与后缀），用于比较更新版本。"""
+    s = (ver or "").strip()
+    if s[:1].lower() == "v":
+        s = s[1:]
+    core = re.split(r"[-+_]", s, maxsplit=1)[0]
+    nums = [int(x) for x in re.findall(r"\d+", core)]
+    return tuple(nums) if nums else (0,)
+
+
+def is_newer_version(latest: str, current: str = APP_VERSION) -> bool:
+    a = parse_version_tuple(latest)
+    b = parse_version_tuple(current)
+    n = max(len(a), len(b))
+    a += (0,) * (n - len(a))
+    b += (0,) * (n - len(b))
+    return a > b
+
+
+def check_app_update(current: str = APP_VERSION, timeout: float = 8.0) -> dict:
+    """仅在用户主动触发时通过 HTTPS 查询 GitHub 最新 Release，不发送任何本地数据。"""
+    if not RELEASES_API_URL.lower().startswith("https://"):
+        return {"ok": False, "error": "only https:// URLs are supported"}
+    import urllib.request
+
+    req = urllib.request.Request(
+        RELEASES_API_URL,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": f"AGY-Fix/{current}",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read(262144)
+        data = json.loads(raw.decode("utf-8"))
+        tag = str(data.get("tag_name") or "").strip()
+        if not tag:
+            return {"ok": False, "error": "missing tag_name"}
+        latest = tag[1:] if tag[:1].lower() == "v" else tag
+        html_url = str(data.get("html_url") or "").strip()
+        if not html_url.startswith(REPO_URL):
+            html_url = RELEASES_URL
+        return {
+            "ok": True,
+            "latest": latest,
+            "tag": tag,
+            "has_update": is_newer_version(latest, current),
+            "url": html_url,
+        }
+    except Exception as e:
+        return {"ok": False, "error": f"{type(e).__name__}: {e}"}
+
+
+def open_url_safe(url: str) -> bool:
+    if not url or not url.lower().startswith("https://"):
+        return False
+    if os.environ.get("AGYFIX_SELFTEST") == "1":
+        return True
+    try:
+        import webbrowser
+
+        return bool(webbrowser.open(url, new=2))
+    except Exception:
+        return False
+
+
 def fetch_rules_update(url: str, timeout: float = 10.0) -> Optional[str]:
     """拉取远程规则库（仅 https、≤1MB、JSON 校验通过才写盘）。
 
@@ -2831,8 +2962,48 @@ NET_HOSTS = [
 ]
 
 
-def network_check(timeout: float = 6.0) -> List[Tuple[str, bool, str]]:
-    out: List[Tuple[str, bool, str]] = []
+def classify_latency(ms: Optional[float]) -> str:
+    """按标准 TCP+TLS 握手延迟分级：
+    <=300ms excellent | <=800ms good | <=1500ms fair | <=3000ms poor | >3000ms severe | None fail
+    """
+    if ms is None:
+        return "fail"
+    if ms <= 300:
+        return "excellent"
+    if ms <= 800:
+        return "good"
+    if ms <= 1500:
+        return "fair"
+    if ms <= 3000:
+        return "poor"
+    return "severe"
+
+
+def summarize_network_results(results: List[dict]) -> dict:
+    """聚合网络检测结果并返回整体评级与平均/最大延迟。"""
+    total = len(results)
+    ok_ms = [float(r["ms"]) for r in results if r.get("ok") and r.get("ms") is not None]
+    bad = sum(1 for r in results if not r.get("ok"))
+    avg_ms = int(round(sum(ok_ms) / len(ok_ms))) if ok_ms else None
+    max_ms = int(round(max(ok_ms))) if ok_ms else None
+    if bad == total or not ok_ms:
+        overall = "all_bad"
+    elif bad > 0:
+        overall = "partial"
+    else:
+        overall = classify_latency(max_ms)
+    return {
+        "total": total,
+        "bad": bad,
+        "ok_count": len(ok_ms),
+        "avg_ms": avg_ms,
+        "max_ms": max_ms,
+        "overall": overall,
+    }
+
+
+def network_check_detailed(timeout: float = 6.0) -> List[dict]:
+    out: List[dict] = []
     for host in NET_HOSTS:
         t0 = time.time()
         try:
@@ -2840,12 +3011,31 @@ def network_check(timeout: float = 6.0) -> List[Tuple[str, bool, str]]:
             ctx = ssl.create_default_context()
             ss = ctx.wrap_socket(s, server_hostname=host)
             ver = ss.version() or "TLS"
-            ms = (time.time() - t0) * 1000
-            out.append((host, True, f"{ver} · {ms:.0f} ms"))
+            ms = (time.time() - t0) * 1000.0
             ss.close()
+            tier = classify_latency(ms)
+            out.append({
+                "host": host,
+                "ok": True,
+                "ms": ms,
+                "tls": ver,
+                "tier": tier,
+                "info": f"{ver} · {ms:.0f} ms",
+            })
         except Exception as e:
-            out.append((host, False, f"{type(e).__name__}: {e}"))
+            out.append({
+                "host": host,
+                "ok": False,
+                "ms": None,
+                "tls": "",
+                "tier": "fail",
+                "info": f"{type(e).__name__}: {e}",
+            })
     return out
+
+
+def network_check(timeout: float = 6.0) -> List[Tuple[str, bool, str]]:
+    return [(r["host"], bool(r["ok"]), str(r["info"])) for r in network_check_detailed(timeout=timeout)]
 
 
 # ---------------------------------------------------------------------------
@@ -2866,7 +3056,7 @@ def run_gui() -> int:
 
         def __init__(self, master, command, bg="#0b1220", track="#1e293b", thumb="#475569", width=10):
             self._u = max(1.0, float(UI_SCALE))
-            super().__init__(master, width=max(6, int(round(width * self._u))), bg=bg, highlightthickness=0, bd=0)
+            super().__init__(master, width=max(6, int(round(width * self._u))), height=1, bg=bg, highlightthickness=0, bd=0)
             self._cmd = command
             self._track = track
             self._thumb = thumb
@@ -2962,9 +3152,9 @@ def run_gui() -> int:
 
     _HERO_BG_CACHE: dict = {}
 
-    def _pil_hero_bg_photo(w: int, h: int):
-        """快速绘制深蓝至靛蓝平滑渐变 Hero 背景（无 Python 逐像素循环，右侧收敛到 #0f172a）。"""
-        key = (w, h)
+    def _pil_hero_bg_photo(w: int, h: int, dark: bool = True):
+        """快速绘制平滑渐变 Hero 背景（浅色/深色双主题适配，无逐像素循环）。"""
+        key = (w, h, bool(dark))
         cached = _HERO_BG_CACHE.get(key)
         if cached is not None:
             return cached
@@ -2973,39 +3163,55 @@ def run_gui() -> int:
 
             w = max(2, int(w))
             h = max(2, int(h))
-            # 先生成 1px 高水平渐变条再拉伸，速度比逐像素循环快数十倍
-            strip = Image.new("RGB", (w, 1), (15, 23, 42))
+            strip = Image.new("RGB", (w, 1), (15, 23, 42) if dark else (244, 248, 254))
             sd = ImageDraw.Draw(strip)
-            for x in range(w):
-                t = x / max(1, w - 1)
-                if t < 0.35:
-                    u = t / 0.35
-                    rgb = (int(11 + 9 * u), int(19 + 15 * u), int(43 + 23 * u))
-                elif t < 0.72:
-                    u = (t - 0.35) / 0.37
-                    rgb = (int(20 - 5 * u), int(34 - 11 * u), int(66 - 24 * u))
-                else:
-                    rgb = (15, 23, 42)
-                sd.point((x, 0), fill=rgb)
-            im = strip.resize((w, h), Image.NEAREST)
-            # 柔和环境光晕（左 Logo 与中段，避开右侧按钮区）
-            glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-            gd = ImageDraw.Draw(glow)
-            gd.ellipse([-h * 0.25, -h * 0.65, h * 1.85, h * 1.4], fill=(59, 130, 246, 52))
-            gd.ellipse([w * 0.26, -h * 1.1, w * 0.56, h * 0.7], fill=(99, 102, 241, 30))
-            glow = glow.filter(ImageFilter.GaussianBlur(radius=max(8, int(h * 0.26))))
-            im = Image.alpha_composite(im.convert("RGBA"), glow)
-            # 用线性 Alpha 蒙版将右侧平滑收敛到精确 #0f172a
-            solid = Image.new("RGBA", (w, h), (15, 23, 42, 255))
-            mask_strip = Image.new("L", (w, 1), 0)
-            msd = ImageDraw.Draw(mask_strip)
-            fx0, fx1 = int(w * 0.60), int(w * 0.74)
-            for x in range(fx0, w):
-                val = 255 if x >= fx1 else int(255 * (x - fx0) / max(1, fx1 - fx0))
-                msd.point((x, 0), fill=val)
-            mask = mask_strip.resize((w, h), Image.NEAREST)
-            im = Image.composite(solid, im, mask).convert("RGB")
-            ImageDraw.Draw(im).line([(0, h - 1), (w - 1, h - 1)], fill=(30, 41, 59))
+            if dark:
+                for x in range(w):
+                    t = x / max(1, w - 1)
+                    if t < 0.35:
+                        u = t / 0.35
+                        rgb = (int(11 + 9 * u), int(19 + 15 * u), int(43 + 23 * u))
+                    elif t < 0.72:
+                        u = (t - 0.35) / 0.37
+                        rgb = (int(20 - 5 * u), int(34 - 11 * u), int(66 - 24 * u))
+                    else:
+                        rgb = (15, 23, 42)
+                    sd.point((x, 0), fill=rgb)
+                im = strip.resize((w, h), Image.NEAREST)
+                glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+                gd = ImageDraw.Draw(glow)
+                gd.ellipse([-h * 0.25, -h * 0.65, h * 1.85, h * 1.4], fill=(59, 130, 246, 52))
+                gd.ellipse([w * 0.26, -h * 1.1, w * 0.56, h * 0.7], fill=(99, 102, 241, 30))
+                glow = glow.filter(ImageFilter.GaussianBlur(radius=max(8, int(h * 0.26))))
+                im = Image.alpha_composite(im.convert("RGBA"), glow)
+                solid = Image.new("RGBA", (w, h), (15, 23, 42, 255))
+                mask_strip = Image.new("L", (w, 1), 0)
+                msd = ImageDraw.Draw(mask_strip)
+                fx0, fx1 = int(w * 0.60), int(w * 0.74)
+                for x in range(fx0, w):
+                    val = 255 if x >= fx1 else int(255 * (x - fx0) / max(1, fx1 - fx0))
+                    msd.point((x, 0), fill=val)
+                mask = mask_strip.resize((w, h), Image.NEAREST)
+                im = Image.composite(solid, im, mask).convert("RGB")
+                ImageDraw.Draw(im).line([(0, h - 1), (w - 1, h - 1)], fill=(30, 41, 59))
+            else:
+                for x in range(w):
+                    t = x / max(1, w - 1)
+                    if t < 0.45:
+                        u = t / 0.45
+                        rgb = (int(232 + 10 * u), int(241 + 6 * u), int(254))
+                    else:
+                        u = (t - 0.45) / 0.55
+                        rgb = (int(242 + 6 * u), int(247 + 4 * u), int(254 + 1 * u))
+                    sd.point((x, 0), fill=rgb)
+                im = strip.resize((w, h), Image.NEAREST)
+                glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+                gd = ImageDraw.Draw(glow)
+                gd.ellipse([-h * 0.25, -h * 0.65, h * 1.85, h * 1.35], fill=(59, 130, 246, 26))
+                gd.ellipse([w * 0.28, -h * 1.0, w * 0.58, h * 0.75], fill=(99, 102, 241, 16))
+                glow = glow.filter(ImageFilter.GaussianBlur(radius=max(8, int(h * 0.26))))
+                im = Image.alpha_composite(im.convert("RGBA"), glow).convert("RGB")
+                ImageDraw.Draw(im).line([(0, h - 1), (w - 1, h - 1)], fill=(219, 228, 240))
             photo = ImageTk.PhotoImage(im)
             if len(_HERO_BG_CACHE) > 8:
                 _HERO_BG_CACHE.clear()
@@ -3071,12 +3277,24 @@ def run_gui() -> int:
             self._parent_bg = parent_bg
             self._img_ref = None
             self._hovered = False
+            self._render_key = None
             self.bind("<Enter>", self._on_enter)
             self.bind("<Leave>", self._on_leave)
             self.bind("<ButtonRelease-1>", self._on_click)
             self._render()
 
         def _render(self):
+            active = self._state == "normal"
+            fill = self._hover if (self._hovered and active) else self._bg
+            fg = self._fg if active else (self._dfg or self._fg)
+            try:
+                pbg = self.cget("background") or self._parent_bg
+            except Exception:
+                pbg = self._parent_bg
+            rkey = (self._text, fill, fg, self._outline, pbg, self._font, self._padx, self._pady, self._min_chars, self._radius)
+            if rkey == self._render_key:
+                return
+            self._render_key = rkey
             self.delete("all")
             try:
                 f = tkfont.Font(font=self._font)
@@ -3089,14 +3307,7 @@ def run_gui() -> int:
             w = max(min_w, tw + 2 * self._padx, int(round(28 * _sc)))
             h = max(th + 2 * self._pady, int(round(28 * _sc)))
             tk.Canvas.configure(self, width=w, height=h)
-            active = self._state == "normal"
-            fill = self._hover if (self._hovered and active) else self._bg
-            fg = self._fg if active else (self._dfg or self._fg)
             r = min(self._radius, h / 2.0) if self._radius is not None else h / 2.0
-            try:
-                pbg = self.cget("background") or self._parent_bg
-            except Exception:
-                pbg = self._parent_bg
             photo = _pil_round_rect_photo(w, h, r, fill, pbg, self._outline, 1)
             if photo is not None:
                 self._img_ref = photo
@@ -3225,6 +3436,7 @@ def run_gui() -> int:
             self._outline = outline
             self._parent_bg = parent_bg
             self._img_ref = None
+            self._render_key = None
             self._font = font or ("Microsoft YaHei UI", 9, "bold")
             _sc = max(1.0, float(UI_SCALE))
             self._padx = max(2, int(round(padx * _sc)))
@@ -3232,6 +3444,10 @@ def run_gui() -> int:
             self._render()
 
         def _render(self):
+            rkey = (self._text, self._bg, self._fg, self._outline, self._parent_bg, self._font, self._padx, self._pady)
+            if rkey == self._render_key:
+                return
+            self._render_key = rkey
             self.delete("all")
             try:
                 f = tkfont.Font(font=self._font)
@@ -3304,7 +3520,30 @@ def run_gui() -> int:
                 GRAY="#64748b",
                 LOG_BG="#080d19",
                 LOG_FG="#e2e8f0",
+                LOG_HEAD="#111827",
+                LOG_BD="#1e293b",
+                LOG_TITLE="#e2e8f0",
+                LOG_SB_TRACK="#1e293b",
+                LOG_SB_THUMB="#475569",
+                LOG_CLR_BG="#1e293b",
+                LOG_CLR_FG="#cbd5e1",
+                LOG_CLR_HOVER="#334155",
+                LOG_CLR_BD="#334155",
                 HERO="#0f172a",
+                HERO_TITLE="#f8fafc",
+                HERO_SUB="#9fb2d4",
+                HERO_LINE="#1e293b",
+                HERO_VER_BG="#1a2946",
+                HERO_VER_BD="#31466d",
+                HERO_VER_FG="#cbd5e1",
+                HERO_SUM_BG="#16233d",
+                HERO_SUM_BD="#283a5e",
+                HERO_SUM_FG="#cbd5e1",
+                HERO_REF_BG="#172540",
+                HERO_REF_FG="#e2e8f0",
+                HERO_REF_HOVER="#233457",
+                HERO_REF_BD="#2e4268",
+                HERO_REF_DIS="#7f93bb",
                 PATH_BG="#101829",
                 PATH_BD="#243147",
                 PATH_FG="#cbd5e1",
@@ -3351,9 +3590,32 @@ def run_gui() -> int:
             OK="#059669",
             WARN="#d97706",
             GRAY="#94a3b8",
-            LOG_BG="#0b1120",
-            LOG_FG="#e2e8f0",
-            HERO="#0f172a",
+            LOG_BG="#f8fafc",
+            LOG_FG="#334155",
+            LOG_HEAD="#f1f5f9",
+            LOG_BD="#e2e8f0",
+            LOG_TITLE="#0f172a",
+            LOG_SB_TRACK="#e2e8f0",
+            LOG_SB_THUMB="#94a3b8",
+            LOG_CLR_BG="#ffffff",
+            LOG_CLR_FG="#475569",
+            LOG_CLR_HOVER="#e2e8f0",
+            LOG_CLR_BD="#cbd5e1",
+            HERO="#eef5fe",
+            HERO_TITLE="#0f172a",
+            HERO_SUB="#475569",
+            HERO_LINE="#dbe4f0",
+            HERO_VER_BG="#ffffff",
+            HERO_VER_BD="#cbd5e1",
+            HERO_VER_FG="#1d4ed8",
+            HERO_SUM_BG="#ffffff",
+            HERO_SUM_BD="#d8e2ee",
+            HERO_SUM_FG="#334155",
+            HERO_REF_BG="#ffffff",
+            HERO_REF_FG="#334155",
+            HERO_REF_HOVER="#f1f5f9",
+            HERO_REF_BD="#cbd5e1",
+            HERO_REF_DIS="#94a3b8",
             PATH_BG="#f8fafc",
             PATH_BD="#eaedf3",
             PATH_FG="#334155",
@@ -3629,15 +3891,23 @@ def run_gui() -> int:
             outline=outline,
         )
 
-    ICON_STYLE = {
-        "manager": ("#eff6ff", "#2563eb", "#dbeafe"),
-        "agy": ("#ecfdf5", "#059669", "#d1fae5"),
-        "ide": ("#f5f3ff", "#7c3aed", "#ede9fe"),
-        "vscode": ("#eef2ff", "#4f46e5", "#e0e7ff"),
-    }
+    def _icon_style(kind: str):
+        if _PAL["DARK"]:
+            return {
+                "manager": ("#172554", "#60a5fa", "#1e3a8a"),
+                "agy": ("#052e16", "#34d399", "#065f46"),
+                "ide": ("#2e1065", "#a78bfa", "#4c1d95"),
+                "vscode": ("#1e1b4b", "#818cf8", "#3730a3"),
+            }.get(kind, ("#172554", "#60a5fa", "#1e3a8a"))
+        return {
+            "manager": ("#eff6ff", "#2563eb", "#dbeafe"),
+            "agy": ("#ecfdf5", "#059669", "#d1fae5"),
+            "ide": ("#f5f3ff", "#7c3aed", "#ede9fe"),
+            "vscode": ("#eef2ff", "#4f46e5", "#e0e7ff"),
+        }.get(kind, ("#eff6ff", "#2563eb", "#dbeafe"))
 
     def _draw_target_icon(cv, kind: str) -> None:
-        tile_bg, ink, tile_bd = ICON_STYLE.get(kind, ("#eff6ff", "#2563eb", "#dbeafe"))
+        tile_bg, ink, tile_bd = _icon_style(kind)
         s = float(UI_SCALE)
         lw = max(1, int(round(2 * s)))
 
@@ -3705,7 +3975,7 @@ def run_gui() -> int:
             bg=CARD,
             anchor="w",
             justify="left",
-            wraplength=px(200),
+            wraplength=px(260),
         ).pack(anchor="w", pady=(px(1), 0))
 
         badge = PillLabel(row1, text=tr("status_busy"), bg=_status_style()["busy"][1], fg=_status_style()["busy"][2], outline=_status_outline("busy"), font=(FONT, 8, "bold"), padx=11, pady=4)
@@ -3799,11 +4069,16 @@ def run_gui() -> int:
         btn_restore = flat_btn(actions, tr("btn_restore"), lambda k=t.key: restore_one(k), width=0, bg=_PAL["SEC_BG"], fg=_PAL["SEC_FG"], hover=_PAL["SEC_HOVER"], outline=_PAL["SEC_BD"], disabled_fg=GRAY, padx=12, pady=5)
         btn_restore.grid(row=0, column=3, sticky="e", padx=(0, px(7)))
 
+        _fit_state = {"wrap": 0}
+
         def _fit_card(_e=None):
             try:
                 w = inner.winfo_width()
                 if w > px(80):
-                    detail_lbl.configure(wraplength=max(px(120), w - px(2)))
+                    nw = max(px(120), w - px(2))
+                    if abs(nw - _fit_state["wrap"]) >= 2:
+                        _fit_state["wrap"] = nw
+                        detail_lbl.configure(wraplength=nw)
             except Exception:
                 pass
 
@@ -3880,24 +4155,36 @@ def run_gui() -> int:
 
     def _layout_hero(_e=None):
         try:
-            hero = W["hero"]
+            hero = W.get("hero")
+            if hero is None:
+                return
             w = max(hero.winfo_width(), px(640))
             h = px(108)
-            hero.delete("deco")
-            bg_photo = _pil_hero_bg_photo(w, h)
-            if bg_photo is not None:
-                W["hero_bg_photo"] = bg_photo
-                hero.create_image(0, 0, image=bg_photo, anchor="nw", tags="deco")
-            else:
-                hero.create_oval(w - px(330), -px(150), w + px(90), px(130), outline="#182a52", width=px(26), tags="deco")
-                hero.create_oval(w - px(210), px(10), w - px(60), px(160), outline="#203566", width=px(14), tags="deco")
-                hero.create_line(0, h - 1, w, h - 1, fill="#1e293b", tags="deco")
-            hero.tag_lower("deco")
+            _full_sum = W.get("summary_full") or hero.itemcget(W["summary_item"], "text")
+            _sum_dot_col = W.get("summary_dot_color") or "#60a5fa"
             bw = W["btn_all"].winfo_reqwidth()
             rw = W["btn_refresh"].winfo_reqwidth()
+            tb = hero.bbox("hero_title")
+            _hkey = (w, h, _full_sum, _sum_dot_col, bw, rw, tb, _PAL["DARK"])
+            if _hkey == W.get("_hero_key"):
+                return
+            W["_hero_key"] = _hkey
+
+            _bg_key = (w, h, _PAL["DARK"])
+            if _bg_key != W.get("_hero_bg_key"):
+                W["_hero_bg_key"] = _bg_key
+                hero.delete("deco")
+                bg_photo = _pil_hero_bg_photo(w, h, dark=bool(_PAL["DARK"]))
+                if bg_photo is not None:
+                    W["hero_bg_photo"] = bg_photo
+                    hero.create_image(0, 0, image=bg_photo, anchor="nw", tags="deco")
+                else:
+                    hero.create_line(0, h - 1, w, h - 1, fill=_PAL["HERO_LINE"], tags="deco")
+                hero.tag_lower("deco")
+
             hero.coords(W["win_all"], w - px(24), px(42))
             hero.coords(W["win_ref"], w - px(24) - bw - px(10), px(42))
-            hero.coords(W["summary_item"], w - px(34), px(83))
+            hero.coords(W["summary_item"], w - px(34), px(82))
             # 副标题/汇总文字不得被右侧按钮压住：按可用宽度裁剪
             left = px(80)
             right_edge = w - px(24) - bw - px(10) - rw - px(16)
@@ -3909,22 +4196,24 @@ def run_gui() -> int:
                 if hero.itemcget(sub_item, "text") != shown:
                     hero.itemconfigure(sub_item, text=shown)
             try:
-                _full_sum = W.get("summary_full") or hero.itemcget(W["summary_item"], "text")
-                _sum_avail = w - px(60)
+                _sum_avail = w - px(80)
                 _shown_sum = _fit_text(_full_sum, (FONT, 8), _sum_avail)
                 if hero.itemcget(W["summary_item"], "text") != _shown_sum:
                     hero.itemconfigure(W["summary_item"], text=_shown_sum)
             except Exception:
                 pass
-            # 为汇总文字绘制圆角半透明感底胶囊
+            # 为汇总文字绘制圆角底胶囊与状态指示点
             hero.delete("summary_bg")
             sb = hero.bbox(W["summary_item"])
             if sb:
-                sx1, sy1, sx2, sy2 = sb[0] - px(10), sb[1] - px(4), sb[2] + px(10), sb[3] + px(4)
-                _round_rect(hero, sx1, sy1, sx2, sy2, (sy2 - sy1) / 2.0, fill="#16233d", outline="#283a5e", width=1, tags="summary_bg")
+                _dot_r = px(3)
+                sx1, sy1, sx2, sy2 = sb[0] - px(18), sb[1] - px(4), sb[2] + px(11), sb[3] + px(4)
+                _round_rect(hero, sx1, sy1, sx2, sy2, (sy2 - sy1) / 2.0, fill=_PAL["HERO_SUM_BG"], outline=_PAL["HERO_SUM_BD"], width=1, tags="summary_bg")
+                _dcx = sx1 + px(10)
+                _dcy = (sy1 + sy2) / 2.0
+                hero.create_oval(_dcx - _dot_r, _dcy - _dot_r, _dcx + _dot_r, _dcy + _dot_r, fill=_sum_dot_col, outline="", tags="summary_bg")
                 hero.tag_lower("summary_bg", W["summary_item"])
             # 版本胶囊紧跟主标题
-            tb = hero.bbox("hero_title")
             if tb and W.get("ver_pill_item") is not None:
                 hero.delete("ver_pill_bg")
                 vx = tb[2] + px(10)
@@ -3939,8 +4228,8 @@ def run_gui() -> int:
                         vb[2] + px(8),
                         vb[3] + px(2),
                         px(8),
-                        fill="#1a2946",
-                        outline="#31466d",
+                        fill=_PAL["HERO_VER_BG"],
+                        outline=_PAL["HERO_VER_BD"],
                         width=1,
                         tags="ver_pill_bg",
                     )
@@ -4037,10 +4326,10 @@ def run_gui() -> int:
         if _hero_logo is None:
             _round_rect(hero, px(24), px(30), px(68), px(74), px(12), fill="#2563eb")
             hero.create_text(px(46), px(52), text="AG", fill="#ffffff", font=(FONT, 12, "bold"))
-        hero.create_text(px(80), px(39), text="AGY Fix", anchor="w", fill="#f8fafc", font=(FONT, 19, "bold"), tags="hero_title")
-        W["ver_pill_item"] = hero.create_text(px(195), px(39), text=f"v{APP_VERSION}", anchor="w", fill="#cbd5e1", font=(MONO, 8, "bold"))
+        hero.create_text(px(80), px(39), text="AGY Fix", anchor="w", fill=_PAL["HERO_TITLE"], font=(FONT, 19, "bold"), tags="hero_title")
+        W["ver_pill_item"] = hero.create_text(px(195), px(39), text=f"v{APP_VERSION}", anchor="w", fill=_PAL["HERO_VER_FG"], font=(MONO, 8, "bold"))
         W["hero_sub_item"] = hero.create_text(
-            px(80), px(68), text=tr("hero_sub"), anchor="w", fill="#9fb2d4", font=(FONT, 9), tags="hero_sub"
+            px(80), px(68), text=tr("hero_sub"), anchor="w", fill=_PAL["HERO_SUB"], font=(FONT, 9), tags="hero_sub"
         )
         W["hero_sub_text"] = tr("hero_sub")
 
@@ -4064,20 +4353,20 @@ def run_gui() -> int:
             tr("btn_refresh"),
             lambda: refresh_all(),
             width=10,
-            bg="#172540",
-            fg="#e2e8f0",
-            hover="#233457",
-            outline="#2e4268",
+            bg=_PAL["HERO_REF_BG"],
+            fg=_PAL["HERO_REF_FG"],
+            hover=_PAL["HERO_REF_HOVER"],
+            outline=_PAL["HERO_REF_BD"],
             padx=15,
             pady=7,
             font=(FONT, 9),
-            disabled_fg="#7f93bb",
+            disabled_fg=_PAL["HERO_REF_DIS"],
         )
         W["btn_all"] = btn_all
         W["btn_refresh"] = btn_refresh
         W["win_all"] = hero.create_window(0, px(42), window=btn_all, anchor="e")
         W["win_ref"] = hero.create_window(0, px(42), window=btn_refresh, anchor="e")
-        W["summary_item"] = hero.create_text(0, px(83), text=tr("detecting"), anchor="e", fill="#cbd5e1", font=(FONT, 8))
+        W["summary_item"] = hero.create_text(0, px(82), text=tr("detecting"), anchor="e", fill=_PAL["HERO_SUM_FG"], font=(FONT, 8))
         hero.bind("<Configure>", _layout_hero)
 
         # ---- 页脚（先占底部） ----
@@ -4174,56 +4463,97 @@ def run_gui() -> int:
         flat_btn(utility_in, tr("btn_disclaimer"), lambda: show_disclaimer(), width=0, **u_style).pack(side="left", padx=(px(7), 0))
         flat_btn(utility_in, tr("btn_settings"), lambda: open_settings(), width=0, **u_style).pack(side="left", padx=(px(7), 0))
 
-        style = ttk.Style()
-        try:
-            style.theme_use("clam")
-            style.configure(
-                "Slim.Horizontal.TProgressbar",
-                troughcolor="#e2e8f0",
-                background=PRIMARY,
-                bordercolor=CARD,
-                lightcolor=PRIMARY,
-                darkcolor=PRIMARY,
-                thickness=px(5),
-            )
-        except Exception:
-            pass
+        # 固定占位状态区（绝不动态 pack/pack_forget，彻底杜绝 Tk 9.0 刷新裁剪/跳动）
+        busy_lbl = tk.Label(utility_in, text=tr("ready"), font=(FONT, 9), fg=SUB, bg=CARD, anchor="e")
+        busy_lbl.pack(side="right", padx=(0, px(2)))
 
-        tf = tk.Frame(utility_in, bg=CARD)
-        tf.pack(side="right")
-        progress = ttk.Progressbar(tf, mode="indeterminate", length=px(120), style="Slim.Horizontal.TProgressbar")
-        busy_lbl = tk.Label(tf, text=tr("ready"), font=(FONT, 9), fg=SUB, bg=CARD)
-        busy_lbl.pack(side="left")
+        _bw, _bh = px(104), px(6)
+        progress = tk.Canvas(utility_in, width=_bw, height=_bh, bg=CARD, highlightthickness=0, bd=0)
+        progress.pack(side="right", padx=(px(10), px(10)))
+        _prog_state = {"on": False, "pos": 0.0, "after": None}
+
+        def _prog_draw():
+            try:
+                if not progress.winfo_exists():
+                    return
+                progress.delete("all")
+                if not _prog_state["on"]:
+                    return
+                _round_rect(progress, 0, 0, _bw, _bh, _bh / 2.0, fill=_PAL["DIV"])
+                seg = _bw * 0.36
+                x0 = -seg + (_bw + seg) * (_prog_state["pos"] % 1.0)
+                cx1 = max(0.0, x0)
+                cx2 = min(float(_bw), x0 + seg)
+                if cx2 > cx1 + 1:
+                    _round_rect(progress, cx1, 0, cx2, _bh, _bh / 2.0, fill=PRIMARY)
+            except Exception:
+                pass
+
+        def _prog_tick():
+            if not _prog_state["on"]:
+                _prog_state["after"] = None
+                return
+            try:
+                if not progress.winfo_exists():
+                    _prog_state["after"] = None
+                    return
+                _prog_state["pos"] = (_prog_state["pos"] + 0.045) % 1.0
+                _prog_draw()
+                _prog_state["after"] = root.after(30, _prog_tick)
+            except Exception:
+                _prog_state["after"] = None
+
+        def _prog_start():
+            if _prog_state["on"]:
+                return
+            _prog_state["on"] = True
+            _prog_state["pos"] = 0.0
+            _prog_draw()
+            _prog_state["after"] = root.after(30, _prog_tick)
+
+        def _prog_stop():
+            _prog_state["on"] = False
+            aid = _prog_state.get("after")
+            if aid is not None:
+                try:
+                    root.after_cancel(aid)
+                except Exception:
+                    pass
+                _prog_state["after"] = None
+            _prog_draw()
+
         if state["busy"]:
-            progress.pack(side="left", padx=(0, px(8)), before=busy_lbl)
             busy_lbl.configure(text=tr("busy_default"), fg=PRIMARY)
+            _prog_start()
         W["progress"] = progress
+        W["prog_start"] = _prog_start
+        W["prog_stop"] = _prog_stop
         W["busy_lbl"] = busy_lbl
 
         # ---- 日志 ----
-        log_wrap = tk.Frame(content, bg=LOG_BG, highlightthickness=1, highlightbackground="#1e293b")
+        log_wrap = tk.Frame(content, bg=LOG_BG, highlightthickness=1, highlightbackground=_PAL["LOG_BD"])
         log_wrap.pack(fill="both", expand=True)
 
-        log_head = tk.Frame(log_wrap, bg="#111827")
+        log_head = tk.Frame(log_wrap, bg=_PAL["LOG_HEAD"])
         log_head.pack(fill="x")
-        log_head_in = tk.Frame(log_head, bg="#111827")
+        log_head_in = tk.Frame(log_head, bg=_PAL["LOG_HEAD"])
         log_head_in.pack(fill="x", padx=px(14), pady=(px(7), px(6)))
-        tk.Label(log_head_in, text="●", font=(FONT, 8), fg="#10b981", bg="#111827").pack(side="left")
-        tk.Label(log_head_in, text="  " + tr("log_title"), font=(FONT, 9, "bold"), fg="#e2e8f0", bg="#111827").pack(side="left")
+        tk.Label(log_head_in, text="●", font=(FONT, 8), fg="#10b981", bg=_PAL["LOG_HEAD"]).pack(side="left")
+        tk.Label(log_head_in, text="  " + tr("log_title"), font=(FONT, 9, "bold"), fg=_PAL["LOG_TITLE"], bg=_PAL["LOG_HEAD"]).pack(side="left")
         flat_btn(
             log_head_in,
             tr("btn_clear"),
             lambda: (W["log_text"].delete("1.0", "end"), state["log_history"].clear()),
             width=0,
-            bg="#1e293b",
-            fg="#cbd5e1",
-            hover="#334155",
-            outline="#334155",
+            bg=_PAL["LOG_CLR_BG"],
+            fg=_PAL["LOG_CLR_FG"],
+            hover=_PAL["LOG_CLR_HOVER"],
+            outline=_PAL["LOG_CLR_BD"],
             padx=11,
             pady=2,
             font=(FONT, 8),
         ).pack(side="right")
-        tk.Frame(log_wrap, bg="#1e293b", height=1).pack(fill="x")
+        tk.Frame(log_wrap, bg=_PAL["LOG_BD"], height=1).pack(fill="x")
 
         log_body = tk.Frame(log_wrap, bg=LOG_BG)
         log_body.pack(fill="both", expand=True, padx=(px(14), px(6)), pady=(px(8), px(8)))
@@ -4244,14 +4574,25 @@ def run_gui() -> int:
             state="normal",
         )
         log_text.pack(side="left", fill="both", expand=True)
-        sb = _SlimSB(log_body, command=log_text.yview, bg=LOG_BG, track="#1e293b", thumb="#475569")
+        sb = _SlimSB(log_body, command=log_text.yview, bg=LOG_BG, track=_PAL["LOG_SB_TRACK"], thumb=_PAL["LOG_SB_THUMB"])
         sb.pack(side="right", fill="y", padx=(px(4), px(2)))
         log_text.configure(yscrollcommand=sb.set)
-        log_text.tag_configure("ok", foreground="#34d399")
-        log_text.tag_configure("warn", foreground="#fbbf24")
-        log_text.tag_configure("err", foreground="#fb7185")
-        log_text.tag_configure("dim", foreground="#94a3b8")
-        log_text.tag_configure("info", foreground="#e2e8f0")
+        if _PAL["DARK"]:
+            log_text.tag_configure("ok", foreground="#34d399")
+            log_text.tag_configure("net_good", foreground="#6ee7b7")
+            log_text.tag_configure("warn", foreground="#fbbf24")
+            log_text.tag_configure("net_bad", foreground="#fb923c")
+            log_text.tag_configure("err", foreground="#fb7185")
+            log_text.tag_configure("dim", foreground="#94a3b8")
+            log_text.tag_configure("info", foreground="#e2e8f0")
+        else:
+            log_text.tag_configure("ok", foreground="#047857")
+            log_text.tag_configure("net_good", foreground="#0f766e")
+            log_text.tag_configure("warn", foreground="#b45309")
+            log_text.tag_configure("net_bad", foreground="#c2410c")
+            log_text.tag_configure("err", foreground="#be123c")
+            log_text.tag_configure("dim", foreground="#64748b")
+            log_text.tag_configure("info", foreground="#334155")
         log_text.bind("<Key>", _on_key)
         W["log_text"] = log_text
         for ts, msg, tag in state["log_history"]:
@@ -4329,19 +4670,27 @@ def run_gui() -> int:
             installed = max(1, total - miss)
             if not vals or all(a is None for a in vals):
                 msg = tr("summary_detecting")
+                dot_col = "#60a5fa"
             elif bad and miss:
                 msg = tr("summary_bad_miss", bad=bad, miss=miss)
+                dot_col = "#fb7185"
             elif bad:
                 msg = tr("summary_bad", bad=bad)
+                dot_col = "#fb7185"
             elif todo:
                 msg = tr("summary_todo", done=done, installed=installed, todo=todo)
+                dot_col = "#fbbf24"
             elif miss:
                 msg = tr("summary_miss", done=done, installed=installed, miss=miss)
+                dot_col = "#34d399"
             elif done == total:
                 msg = tr("summary_all", total=total)
+                dot_col = "#34d399"
             else:
                 msg = tr("summary_ok", done=done, total=total)
+                dot_col = "#34d399"
             W["summary_full"] = msg
+            W["summary_dot_color"] = dot_col
             hero.itemconfigure(W["summary_item"], text=msg)
             _layout_hero()
         except Exception:
@@ -4364,7 +4713,7 @@ def run_gui() -> int:
             w["size"].configure(text=tr("chip_size_dash"))
             w["time"].configure(text=tr("chip_time_dash"))
             w["chip_state"]["show_lock"] = False
-            w["layout_chips"](force=True)
+            w["layout_chips"]()
             w["detail"].configure(text=tr("scanning"), fg=SUB)
             w["patch"].configure(state="disabled", text=tr("btn_fix_now"), bg=_PAL["DIS_BG"], fg=GRAY, outline=_PAL["DIS_BD"], activebackground=_PAL["DIS_BG"], disabledforeground=GRAY)
             w["restore"].configure(state="disabled")
@@ -4383,7 +4732,7 @@ def run_gui() -> int:
             w["size"].configure(text=tr("chip_size_dash"))
             w["time"].configure(text=tr("chip_time_dash"))
             w["chip_state"]["show_lock"] = False
-            w["layout_chips"](force=True)
+            w["layout_chips"]()
             w["detail"].configure(text=tr("detail_missing"), fg=SUB)
             w["patch"].configure(state="disabled", text=tr("btn_fix_now"), bg=_PAL["DIS_BG"], fg=GRAY, outline=_PAL["DIS_BD"], activebackground=_PAL["DIS_BG"], disabledforeground=GRAY)
             w["restore"].configure(state="disabled")
@@ -4394,7 +4743,7 @@ def run_gui() -> int:
             w["size"].configure(text=tr("chip_size_dash"))
             w["time"].configure(text=tr("chip_time_dash"))
             w["chip_state"]["show_lock"] = False
-            w["layout_chips"](force=True)
+            w["layout_chips"]()
             w["detail"].configure(text=tr("detail_error", err=a.error), fg=DANGER)
             w["patch"].configure(state="disabled", text=tr("btn_fix_now"), bg=_PAL["DIS_BG"], fg=GRAY, outline=_PAL["DIS_BD"], activebackground=_PAL["DIS_BG"], disabledforeground=GRAY)
             w["restore"].configure(state="normal" if has_usable_backup(t, a.path) else "disabled")
@@ -4405,7 +4754,7 @@ def run_gui() -> int:
             w["size"].configure(text=tr("chip_size", v=fmt_size(a.size)))
             w["time"].configure(text=tr("chip_time", v=fmt_time(a.mtime)))
             w["chip_state"]["show_lock"] = bool(a.locked)
-            w["layout_chips"](force=True)
+            w["layout_chips"]()
 
             if a.status == "unknown":
                 detail = a.reason or a.detail or tr("detail_unknown_fallback")
@@ -4465,8 +4814,17 @@ def run_gui() -> int:
             return
         allow_dyn = bool(state["cfg"].get("dynamic_engine", True))
         set_busy_local(True, tr("scanning"))
+        _bs = _status_style()["busy"]
         for t in TARGETS:
-            apply_card(None, t.key)
+            if state["analyses"].get(t.key) is None:
+                apply_card(None, t.key)
+            else:
+                # 保留已有信息避免刷新时闪烁跳动，仅切换徽章为检测中
+                w = state["widgets"].get(t.key)
+                if w:
+                    w["badge"].set(_bs[0], _bs[1], _bs[2], _status_outline("busy"))
+                    w["patch"].configure(state="disabled")
+                    w["restore"].configure(state="disabled")
 
         def _scan_one(t: Target):
             p = state["paths"].get(t.key, "")
@@ -4515,6 +4873,13 @@ def run_gui() -> int:
                 if os.environ.get("AGYFIX_SETTINGS_TEST") == "1" and not state.get("_st_settings"):
                     state["_st_settings"] = True
                     root.after(250, lambda: open_settings())
+                bad_targets = []
+                for t in TARGETS:
+                    a = state["analyses"].get(t.key)
+                    if a is not None and a.status in ("unknown", "error"):
+                        bad_targets.append((t, a.reason or a.error or tr("detail_unknown_fallback")))
+                if bad_targets:
+                    root.after(200, lambda bt=bad_targets: _maybe_prompt_feedback(bt, dedupe=True))
 
             post(done)
 
@@ -4522,28 +4887,17 @@ def run_gui() -> int:
 
     def set_busy_local(b: bool, text: str = "") -> None:
         state["busy"] = b
-        progress = W.get("progress")
         busy_lbl = W.get("busy_lbl")
         if b:
-            try:
-                if progress is not None and busy_lbl is not None:
-                    progress.pack(side="left", padx=(0, 8), before=busy_lbl)
-            except Exception:
-                pass
-            try:
-                if progress is not None:
-                    progress.start(12)
-            except Exception:
-                pass
+            fn = W.get("prog_start")
+            if fn:
+                fn()
             if busy_lbl is not None:
                 busy_lbl.configure(text=text or tr("busy_default"), fg=PRIMARY)
         else:
-            try:
-                if progress is not None:
-                    progress.stop()
-                    progress.pack_forget()
-            except Exception:
-                pass
+            fn = W.get("prog_stop")
+            if fn:
+                fn()
             if busy_lbl is not None:
                 busy_lbl.configure(text=tr("ready"), fg=SUB)
         st = "disabled" if b else "normal"
@@ -4566,6 +4920,171 @@ def run_gui() -> int:
             else:
                 apply_card(state["analyses"].get(key), key)
         update_summary()
+
+    # ---- 未知错误反馈弹窗 ----
+    def _show_feedback_dialog(details: str = "", url: str = ISSUES_URL) -> bool:
+        dlg = tk.Toplevel(root, bg=CARD)
+        dlg.title(tr("fb_title"))
+        _silent_dlg = _silent_selftest and not os.environ.get("AGYFIX_FB_SHOT")
+        if _silent_dlg:
+            try:
+                dlg.attributes("-alpha", 0.0)
+            except Exception:
+                pass
+        _dw = min(px(560), sw - px(40))
+        _dh = min(px(360 if details else 255), sh - px(90))
+        _dx = -20000 if _silent_dlg else max(0, (sw - _dw) // 2)
+        _dy = -20000 if _silent_dlg else max(0, (sh - _dh) // 3)
+        dlg.geometry(f"{_dw}x{_dh}+{_dx}+{_dy}")
+        dlg.minsize(min(px(460), sw - px(40)), min(px(230), sh - px(90)))
+        dlg.transient(root)
+        try:
+            if not _silent_dlg:
+                dlg.grab_set()
+        except Exception:
+            pass
+
+        head = tk.Frame(dlg, bg=CARD)
+        head.pack(fill="x", padx=px(20), pady=(px(16), px(8)))
+        tk.Frame(head, bg=WARN, width=px(4), height=px(22)).pack(side="left", padx=(0, px(10)))
+        tk.Label(head, text=tr("fb_heading"), font=(FONT, 12, "bold"), fg=TEXT, bg=CARD).pack(side="left")
+
+        tk.Label(
+            dlg,
+            text=tr("fb_body", url=url),
+            font=(FONT, 9),
+            fg=_PAL["DETAIL"],
+            bg=CARD,
+            justify="left",
+            wraplength=max(px(280), _dw - px(44)),
+            anchor="w",
+        ).pack(fill="x", padx=px(20), pady=(0, px(8)))
+
+        if details:
+            tk.Label(dlg, text=tr("fb_detail_label"), font=(FONT, 8, "bold"), fg=SUB, bg=CARD, anchor="w").pack(
+                fill="x", padx=px(20), pady=(px(2), px(3))
+            )
+            dwrap = tk.Frame(dlg, bg=_PAL["PATH_BG"], highlightthickness=1, highlightbackground=BORDER)
+            dwrap.pack(fill="both", expand=True, padx=px(20), pady=(0, px(4)))
+            dtxt = tk.Text(
+                dwrap,
+                wrap="word",
+                font=(MONO, 8),
+                bg=_PAL["PATH_BG"],
+                fg=_PAL["DETAIL"],
+                relief="flat",
+                bd=0,
+                highlightthickness=0,
+                padx=px(10),
+                pady=px(8),
+                height=4,
+            )
+            dsb = _SlimSB(dwrap, command=dtxt.yview, bg=_PAL["PATH_BG"], track=_PAL["DIV"], thumb=MUTED)
+            dsb.pack(side="right", fill="y", padx=(px(4), px(4)))
+            dtxt.pack(side="left", fill="both", expand=True)
+            dtxt.configure(yscrollcommand=dsb.set)
+            dtxt.insert("1.0", details.strip())
+            dtxt.configure(state="disabled")
+
+        bar = tk.Frame(dlg, bg=CARD)
+        bar.pack(fill="x", padx=px(20), pady=(px(10), px(14)))
+        res = {"yes": False}
+
+        def _no():
+            res["yes"] = False
+            dlg.destroy()
+
+        def _yes():
+            res["yes"] = True
+            open_url_safe(url)
+            dlg.destroy()
+
+        def _copy_d():
+            try:
+                text = build_diagnostics()
+                root.clipboard_clear()
+                root.clipboard_append(text)
+                btn_cp.configure(text=tr("fb_copied"))
+            except Exception as e:
+                log(tr("log_copy_failed", e=e), "err")
+
+        dlg.protocol("WM_DELETE_WINDOW", _no)
+        btn_cp = flat_btn(
+            bar,
+            tr("fb_copy_diag"),
+            _copy_d,
+            width=0,
+            padx=12,
+            pady=6,
+            bg=_PAL["SEC_BG"],
+            fg=_PAL["SEC_FG"],
+            hover=_PAL["SEC_HOVER"],
+            outline=_PAL["SEC_BD"],
+        )
+        btn_cp.pack(side="left")
+
+        btn_yes = flat_btn(bar, tr("fb_yes"), _yes, primary=True, width=0, padx=14, pady=6)
+        btn_yes.configure(font=(FONT, 9, "bold"))
+        btn_yes.pack(side="right")
+
+        btn_no = flat_btn(
+            bar,
+            tr("fb_no"),
+            _no,
+            width=0,
+            padx=14,
+            pady=6,
+            bg=_PAL["SEC_BG"],
+            fg=_PAL["SEC_FG"],
+            hover=_PAL["SEC_HOVER"],
+            outline=_PAL["SEC_BD"],
+        )
+        btn_no.pack(side="right", padx=(0, px(8)))
+
+        if os.environ.get("AGYFIX_AUDIT") == "1" and os.environ.get("AGYFIX_SELFTEST") == "1":
+            def _audit_fb():
+                try:
+                    audit_widgets(dlg, "AUDIT_FEEDBACK")
+                    _items = [k for k in bar.winfo_children() if k.winfo_ismapped()]
+                    _items.sort(key=lambda w: w.winfo_rootx())
+                    _ov = False
+                    for _i in range(len(_items) - 1):
+                        if _items[_i].winfo_rootx() + _items[_i].winfo_width() > _items[_i + 1].winfo_rootx() + 1:
+                            _ov = True
+                    print(f"AUDIT_FEEDBACK_BAR overlap={_ov}")
+                except Exception as e:
+                    print("AUDIT_FEEDBACK_FAIL", e)
+                try:
+                    dlg.destroy()
+                except Exception:
+                    pass
+
+            dlg.after(700, _audit_fb)
+
+        dlg.wait_window()
+        return res["yes"]
+
+    def _maybe_prompt_feedback(failed_items: List[Tuple[Target, str]], *, dedupe: bool = False) -> None:
+        if not failed_items or os.environ.get("AGYFIX_SELFTEST") == "1":
+            return
+        seen = state.setdefault("feedback_shown", set())
+        if dedupe:
+            fresh = []
+            for t, msg in failed_items:
+                a = state["analyses"].get(t.key)
+                sig = (t.key, a.status if a else "", a.version if a else "", a.size if a else 0)
+                if sig not in seen:
+                    seen.add(sig)
+                    fresh.append((t, msg))
+            if not fresh:
+                return
+            failed_items = fresh
+        lines = []
+        for t, msg in failed_items:
+            a = state["analyses"].get(t.key)
+            ver = f" v{a.version}" if (a and a.version) else ""
+            lines.append(f"- {target_title(t)}{ver}: {msg}")
+        _show_feedback_dialog("\n".join(lines))
 
     # ---- 错误处理 ----
     def handle_error(title: str, msg: str, retry: Optional[Callable[[], None]] = None, procs=None):
@@ -4626,7 +5145,12 @@ def run_gui() -> int:
                 if locked is not None:
                     handle_error(target_title(t), str(locked), retry=lambda: patch_one(key), procs=locked.procs)
                 elif err:
-                    handle_error(target_title(t), err, retry=lambda: patch_one(key))
+                    log(tr("log_error_line", title=target_title(t), msg=err), "err")
+                    a_now = state["analyses"].get(key)
+                    if a_now is not None and a_now.status == "missing":
+                        handle_error(target_title(t), err, retry=lambda: patch_one(key))
+                    else:
+                        _maybe_prompt_feedback([(t, err)], dedupe=False)
 
             post(finish)
 
@@ -4738,6 +5262,7 @@ def run_gui() -> int:
 
         def work():
             locked_list = []
+            failed_list: List[Tuple[Target, str]] = []
             for t in pending:
                 p = state["paths"].get(t.key, "")
                 a = state["analyses"].get(t.key)
@@ -4745,7 +5270,9 @@ def run_gui() -> int:
                     blog(tr("log_skip_missing", title=target_title(t)), "warn")
                     continue
                 if a is not None and a.status == "unknown":
-                    blog(tr("log_skip_unknown", title=target_title(t), reason=a.reason), "err")
+                    reason = a.reason or tr("detail_unknown_fallback")
+                    blog(tr("log_skip_unknown", title=target_title(t), reason=reason), "err")
+                    failed_list.append((t, reason))
                     continue
                 try:
                     _, err = patch_target(
@@ -4757,11 +5284,14 @@ def run_gui() -> int:
                     )
                     if err:
                         blog(tr("log_fix_incomplete", title=target_title(t), err=err), "err")
+                        failed_list.append((t, err))
                 except LockedError as e:
                     locked_list.append((t, e))
                     blog(tr("log_busy_target", title=target_title(t), e=e), "err")
                 except Exception as e:
+                    msg = f"{type(e).__name__}: {e}"
                     blog(tr("log_fix_exception", title=target_title(t), type=type(e).__name__, e=e), "err")
+                    failed_list.append((t, msg))
 
             def finish():
                 for t in TARGETS:
@@ -4782,40 +5312,79 @@ def run_gui() -> int:
                         _kill_procs(procs)
                         time.sleep(1.0)
                         patch_all()
+                        return
+                if failed_list:
+                    _maybe_prompt_feedback(failed_list, dedupe=False)
 
             post(finish)
 
         threading.Thread(target=work, daemon=True).start()
 
     # ---- 网络诊断 ----
+    _NET_TIER_TAG = {
+        "excellent": "ok",
+        "good": "net_good",
+        "fair": "warn",
+        "poor": "net_bad",
+        "severe": "err",
+        "fail": "err",
+    }
+    _NET_TIER_ICON = {
+        "excellent": "✓",
+        "good": "✓",
+        "fair": "▲",
+        "poor": "⚠",
+        "severe": "✗",
+        "fail": "✗",
+    }
+
     def net_check() -> None:
         if state["busy"]:
             return
+        try:
+            _to = float(state["cfg"].get("net_timeout", 6.0))
+        except Exception:
+            _to = 6.0
         set_busy_local(True, tr("busy_net"))
-        blog(tr("log_net_start"), "info")
+        blog(tr("log_net_start", to=f"{_to:g}"), "info")
 
         def work():
-            try:
-                _to = float(state["cfg"].get("net_timeout", 6.0))
-            except Exception:
-                _to = 6.0
-            res = network_check(timeout=_to)
+            res = network_check_detailed(timeout=_to)
             state["net_result"] = res
-            bad = sum(1 for _, ok, _ in res if not ok)
-            for h, ok, info in res:
-                blog(("✓ " if ok else "✗ ") + f"{h}: {info}", "ok" if ok else "err")
-            if bad == 0:
-                blog(tr("log_net_ok_summary"), "ok")
-            elif bad == len(res):
+            for r in res:
+                tier = r["tier"]
+                tag = _NET_TIER_TAG.get(tier, "info")
+                icon = _NET_TIER_ICON.get(tier, "•")
+                label = tr("net_tier_" + tier)
+                blog(f"{icon} {r['host']}: {r['info']} [{label}]", tag)
+            sm = summarize_network_results(res)
+            ov = sm["overall"]
+            if ov == "all_bad":
                 blog(tr("log_net_all_bad"), "err")
+            elif ov == "partial":
+                if sm["avg_ms"] is not None:
+                    blog(
+                        tr("log_net_partial_with_ms", bad=sm["bad"], total=sm["total"], avg=sm["avg_ms"], max=sm["max_ms"]),
+                        "warn",
+                    )
+                else:
+                    blog(tr("log_net_partial", bad=sm["bad"], total=sm["total"]), "warn")
+            elif ov == "excellent":
+                blog(tr("log_net_excellent", avg=sm["avg_ms"], max=sm["max_ms"]), "ok")
+            elif ov == "good":
+                blog(tr("log_net_good", avg=sm["avg_ms"], max=sm["max_ms"]), "net_good")
+            elif ov == "fair":
+                blog(tr("log_net_fair", avg=sm["avg_ms"], max=sm["max_ms"]), "warn")
+            elif ov == "poor":
+                blog(tr("log_net_poor", avg=sm["avg_ms"], max=sm["max_ms"]), "net_bad")
             else:
-                blog(tr("log_net_partial", bad=bad, total=len(res)), "warn")
+                blog(tr("log_net_severe", avg=sm["avg_ms"], max=sm["max_ms"]), "err")
             post(lambda: set_busy_local(False))
 
         threading.Thread(target=work, daemon=True).start()
 
     # ---- 诊断信息 ----
-    def copy_diag() -> None:
+    def build_diagnostics() -> str:
         lines = [
             tr(
                 "diag_header",
@@ -4840,10 +5409,18 @@ def run_gui() -> int:
                 lines.append(f"  error  : {a.error}")
         if state.get("net_result"):
             lines.append(f"\n[{tr('diag_net_header')}]")
-            for h, ok, info in state["net_result"]:
-                lines.append(f"  {'OK ' if ok else 'ERR'} {h}: {info}")
+            for item in state["net_result"]:
+                if isinstance(item, dict):
+                    lbl = tr("net_tier_" + item.get("tier", "fail"))
+                    lines.append(f"  {'OK ' if item.get('ok') else 'ERR'} {item.get('host')}: {item.get('info')} [{lbl}]")
+                else:
+                    h, ok, info = item
+                    lines.append(f"  {'OK ' if ok else 'ERR'} {h}: {info}")
         lines.append("\n" + tr("diag_footer"))
-        text = "\n".join(lines)
+        return "\n".join(lines)
+
+    def copy_diag() -> None:
+        text = build_diagnostics()
         try:
             root.clipboard_clear()
             root.clipboard_append(text)
@@ -4907,9 +5484,10 @@ def run_gui() -> int:
 
         head = tk.Frame(dlg, bg=HERO)
         head.pack(fill="x")
-        tk.Frame(head, bg="#2563eb", width=px(4), height=px(22)).pack(side="left", padx=(px(18), px(10)), pady=px(13))
-        tk.Label(head, text=tr("settings_heading"), font=(FONT, 13, "bold"), fg="#ffffff", bg=HERO).pack(side="left")
-        tk.Label(head, text="AGY Fix v" + APP_VERSION, font=(MONO, 8), fg="#9db3da", bg=HERO).pack(side="right", padx=px(18))
+        tk.Frame(head, bg=PRIMARY, width=px(4), height=px(22)).pack(side="left", padx=(px(18), px(10)), pady=px(13))
+        tk.Label(head, text=tr("settings_heading"), font=(FONT, 13, "bold"), fg=_PAL["HERO_TITLE"], bg=HERO).pack(side="left")
+        tk.Label(head, text="AGY Fix v" + APP_VERSION, font=(MONO, 8), fg=_PAL["HERO_SUB"], bg=HERO).pack(side="right", padx=px(18))
+        tk.Frame(dlg, bg=_PAL["HERO_LINE"], height=1).pack(fill="x")
 
         # 可滚动主体（防止小屏或高 DPI 裁切）
         sc_wrap = tk.Frame(dlg, bg=CARD)
@@ -4957,94 +5535,8 @@ def run_gui() -> int:
 
         dlg.bind("<MouseWheel>", _dlg_wheel)
 
-        # ---- 悬停提示（圈 i 图标） ----
-        _tip_state = {"win": None, "after": None}
-
-        def _hide_tip(_e=None):
-            aid = _tip_state.get("after")
-            if aid is not None:
-                try:
-                    dlg.after_cancel(aid)
-                except Exception:
-                    pass
-                _tip_state["after"] = None
-            tw = _tip_state.get("win")
-            if tw is not None:
-                try:
-                    tw.destroy()
-                except Exception:
-                    pass
-                _tip_state["win"] = None
-
-        def _show_tip(widget, text: str):
-            _hide_tip()
-            if _silent_dlg or not text:
-                return
-            try:
-                tw = tk.Toplevel(dlg)
-                tw.wm_overrideredirect(True)
-                tw.attributes("-topmost", True)
-                tip_bg = "#1e293b" if _PAL["DARK"] else "#0f172a"
-                tip_bd = "#475569" if _PAL["DARK"] else "#334155"
-                box = tk.Frame(tw, bg=tip_bg, highlightthickness=1, highlightbackground=tip_bd)
-                box.pack()
-                tk.Label(
-                    box,
-                    text=text,
-                    font=(FONT, 8),
-                    fg="#f8fafc",
-                    bg=tip_bg,
-                    justify="left",
-                    wraplength=px(290),
-                    padx=px(10),
-                    pady=px(7),
-                ).pack()
-                tw.update_idletasks()
-                tx = widget.winfo_rootx() + widget.winfo_width() + px(8)
-                ty = widget.winfo_rooty() - px(4)
-                tw_w, tw_h = tw.winfo_reqwidth(), tw.winfo_reqheight()
-                if tx + tw_w > sw - px(12):
-                    tx = max(px(12), widget.winfo_rootx() - tw_w - px(8))
-                if ty + tw_h > sh - px(16):
-                    ty = max(px(12), sh - tw_h - px(16))
-                tw.geometry(f"+{tx}+{ty}")
-                _tip_state["win"] = tw
-            except Exception:
-                pass
-
-        def _info_dot(parent, tip_text: str):
-            sz = px(16)
-            cv = tk.Canvas(parent, width=sz, height=sz, bg=CARD, highlightthickness=0, bd=0, cursor="question_arrow")
-
-            def _draw(active: bool = False):
-                cv.delete("all")
-                col = PRIMARY if active else MUTED
-                fill = _PAL["VER_BG"] if active else CARD
-                p = max(1, int(round(1 * UI_SCALE)))
-                lw = max(1, int(round(1.2 * UI_SCALE)))
-                cv.create_oval(p, p, sz - p - 1, sz - p - 1, fill=fill, outline=col, width=lw)
-                cv.create_text(sz / 2.0, sz / 2.0 + 0.5, text="i", fill=col, font=(FONT, 8, "bold"))
-
-            _draw(False)
-
-            def _on_enter(_e=None):
-                _draw(True)
-                _hide_tip()
-                if not _silent_dlg:
-                    _tip_state["after"] = dlg.after(180, lambda: _show_tip(cv, tip_text))
-
-            def _on_leave(_e=None):
-                _draw(False)
-                _hide_tip()
-
-            cv.bind("<Enter>", _on_enter)
-            cv.bind("<Leave>", _on_leave)
-            cv.bind("<ButtonPress>", _hide_tip)
-            return cv
-
         def _on_dlg_destroy(e):
             if e.widget is dlg:
-                _hide_tip()
                 if W.get("_active_dlg_scroll") is sc_cv:
                     W["_active_dlg_scroll"] = None
 
@@ -5061,24 +5553,32 @@ def run_gui() -> int:
                 save_config(cfg)
             state["cfg"] = cfg
 
-        def _section(title: str, top_pad: int = 12, tip: str = ""):
-            tk.Frame(pad_in, bg=_PAL["DIV"], height=1).pack(fill="x", pady=(px(top_pad), px(10)))
-            hdr = tk.Frame(pad_in, bg=CARD)
-            hdr.pack(anchor="w")
-            tk.Label(hdr, text=title, font=(FONT, 10, "bold"), fg=TEXT, bg=CARD).pack(side="left")
-            if tip:
-                _info_dot(hdr, tip).pack(side="left", padx=(px(6), 0))
+        def _desc_lbl(parent, text: str, pad_left: int = 0, pad_top: int = 2, pad_bot: int = 4):
+            tk.Label(
+                parent,
+                text=text,
+                font=(FONT, 8),
+                fg=SUB,
+                bg=CARD,
+                anchor="w",
+                justify="left",
+                wraplength=max(px(180), wrap_w - px(pad_left)),
+            ).pack(anchor="w", padx=(px(pad_left), 0), pady=(px(pad_top), px(pad_bot)))
 
-        def _toggle_row(parent, text: str, cfg_key: str, default: bool = True, tip: str = ""):
+        def _section(title: str, top_pad: int = 12, desc: str = ""):
+            tk.Frame(pad_in, bg=_PAL["DIV"], height=1).pack(fill="x", pady=(px(top_pad), px(10)))
+            tk.Label(pad_in, text=title, font=(FONT, 10, "bold"), fg=TEXT, bg=CARD, anchor="w").pack(anchor="w")
+            if desc:
+                _desc_lbl(pad_in, desc, pad_top=2, pad_bot=6)
+
+        def _toggle_row(parent, text: str, cfg_key: str, default: bool = True, desc: str = ""):
             var = tk.BooleanVar(value=bool(state["cfg"].get(cfg_key, default)))
 
             def _on_toggle():
                 _save_pref(cfg_key, bool(var.get()))
 
-            trow = tk.Frame(parent, bg=CARD)
-            trow.pack(anchor="w", fill="x", pady=(px(4), 0))
             cb = tk.Checkbutton(
-                trow,
+                parent,
                 text=text,
                 variable=var,
                 command=_on_toggle,
@@ -5092,12 +5592,12 @@ def run_gui() -> int:
                 bd=0,
                 anchor="w",
                 justify="left",
-                wraplength=wrap_w - px(44),
+                wraplength=wrap_w - px(24),
                 cursor="hand2",
             )
-            cb.pack(side="left", anchor="w")
-            if tip:
-                _info_dot(trow, tip).pack(side="left", padx=(px(6), 0))
+            cb.pack(anchor="w", pady=(px(5), 0))
+            if desc:
+                _desc_lbl(parent, desc, pad_left=22, pad_top=0, pad_bot=3)
             return var
 
         def _open_folder(d: str) -> None:
@@ -5139,8 +5639,7 @@ def run_gui() -> int:
             ).pack(side="left", padx=(0, px(8)))
 
         # 2. 外观主题（浅色 / 深色 / 跟随系统）
-        _section(tr("settings_theme_title"), tip=tr("tip_theme"))
-        tk.Label(pad_in, text=tr("settings_theme_desc"), font=(FONT, 8), fg=SUB, bg=CARD, wraplength=wrap_w, justify="left").pack(anchor="w", pady=(px(2), px(6)))
+        _section(tr("settings_theme_title"), desc=tr("settings_theme_desc"))
         th_row = tk.Frame(pad_in, bg=CARD)
         th_row.pack(anchor="w")
         cur_theme = str(state["cfg"].get("theme") or "light").strip().lower()
@@ -5173,12 +5672,9 @@ def run_gui() -> int:
             ).pack(side="left", padx=(0, px(8)))
 
         # 3. 外部规则库（可编辑 rules_url + 保存 + 打开目录 + 启动自动检查）
-        _section(tr("settings_rules_title"), tip=tr("tip_rules"))
-        tk.Label(pad_in, text=tr("settings_rules_desc"), font=(FONT, 8), fg=SUB, bg=CARD, wraplength=wrap_w, justify="left").pack(anchor="w", pady=(px(2), px(6)))
-        url_hdr = tk.Frame(pad_in, bg=CARD)
-        url_hdr.pack(anchor="w")
-        tk.Label(url_hdr, text=tr("settings_rules_url_label"), font=(FONT, 8), fg=SUB, bg=CARD).pack(side="left")
-        _info_dot(url_hdr, tr("tip_rules_url")).pack(side="left", padx=(px(5), 0))
+        _section(tr("settings_rules_title"), desc=tr("settings_rules_desc"))
+        tk.Label(pad_in, text=tr("settings_rules_url_label"), font=(FONT, 8), fg=TEXT, bg=CARD, anchor="w").pack(anchor="w")
+        _desc_lbl(pad_in, tr("tip_rules_url"), pad_top=1, pad_bot=3)
 
         url_row = tk.Frame(pad_in, bg=CARD)
         url_row.pack(fill="x", pady=(px(3), px(4)))
@@ -5233,7 +5729,7 @@ def run_gui() -> int:
         ).pack(side="right")
         url_msg.pack(anchor="w")
 
-        _toggle_row(pad_in, tr("settings_rules_auto"), "rules_auto_check", default=True, tip=tr("tip_rules_auto"))
+        _toggle_row(pad_in, tr("settings_rules_auto"), "rules_auto_check", default=True, desc=tr("tip_rules_auto"))
 
         rules_row = tk.Frame(pad_in, bg=CARD)
         rules_row.pack(anchor="w", fill="x", pady=(px(6), 0))
@@ -5323,14 +5819,14 @@ def run_gui() -> int:
 
         # 4. 扫描与安全策略
         _section(tr("settings_scan_title"))
-        _toggle_row(pad_in, tr("settings_opt_auto_scan"), "auto_scan", default=True, tip=tr("tip_auto_scan"))
-        _toggle_row(pad_in, tr("settings_opt_remember_win"), "remember_window", default=True, tip=tr("tip_remember_win"))
-        _toggle_row(pad_in, tr("settings_opt_dynamic"), "dynamic_engine", default=True, tip=tr("tip_dynamic"))
-        _toggle_row(pad_in, tr("settings_opt_auto_kill"), "auto_kill_locked", default=False, tip=tr("tip_auto_kill"))
+        _toggle_row(pad_in, tr("settings_opt_auto_scan"), "auto_scan", default=True, desc=tr("tip_auto_scan"))
+        _toggle_row(pad_in, tr("settings_opt_remember_win"), "remember_window", default=True, desc=tr("tip_remember_win"))
+        _toggle_row(pad_in, tr("settings_opt_dynamic"), "dynamic_engine", default=True, desc=tr("tip_dynamic"))
+        _toggle_row(pad_in, tr("settings_opt_auto_kill"), "auto_kill_locked", default=False, desc=tr("tip_auto_kill"))
 
         # 5. 备份与回滚
         _section(tr("settings_backup_title"))
-        _toggle_row(pad_in, tr("settings_opt_undo_journal"), "undo_journal", default=True, tip=tr("tip_undo_journal"))
+        _toggle_row(pad_in, tr("settings_opt_undo_journal"), "undo_journal", default=True, desc=tr("tip_undo_journal"))
         bak_row = tk.Frame(pad_in, bg=CARD)
         bak_row.pack(anchor="w", pady=(px(7), 0))
 
@@ -5360,8 +5856,7 @@ def run_gui() -> int:
             fg=_PAL["SEC_FG"],
             hover=_PAL["SEC_HOVER"],
             outline=_PAL["SEC_BD"],
-        ).pack(side="left")
-        _info_dot(bak_row, tr("tip_reset_paths")).pack(side="left", padx=(px(5), px(10)))
+        ).pack(side="left", padx=(0, px(8)))
         flat_btn(
             bak_row,
             tr("settings_btn_open_cfg"),
@@ -5374,6 +5869,7 @@ def run_gui() -> int:
             hover=_PAL["GHOST_HOVER"],
             outline=_PAL["GHOST_BD"],
         ).pack(side="left")
+        _desc_lbl(pad_in, tr("tip_reset_paths"), pad_top=4, pad_bot=2)
 
         # 6. 网络诊断超时
         _section(tr("settings_net_title"))
@@ -5410,7 +5906,117 @@ def run_gui() -> int:
             )
             b.pack(side="left", padx=(0, px(6)))
             to_btns[sec] = b
-        _info_dot(net_row, tr("tip_net_timeout")).pack(side="left", padx=(px(4), 0))
+        _desc_lbl(pad_in, tr("tip_net_timeout"), pad_top=4, pad_bot=2)
+
+        # 8. 项目与更新
+        _section(tr("settings_about_title"))
+        tk.Label(
+            pad_in,
+            text=tr("settings_version_label", ver=APP_VERSION),
+            font=(FONT, 9),
+            fg=TEXT,
+            bg=CARD,
+            anchor="w",
+        ).pack(anchor="w", pady=(px(2), px(2)))
+
+        repo_row = tk.Frame(pad_in, bg=CARD)
+        repo_row.pack(fill="x", pady=(0, px(8)))
+        tk.Label(repo_row, text=tr("settings_repo_label"), font=(FONT, 9), fg=SUB, bg=CARD).pack(side="left")
+        repo_link = tk.Label(
+            repo_row,
+            text=REPO_URL,
+            font=(MONO, 8, "underline"),
+            fg=PRIMARY,
+            bg=CARD,
+            cursor="hand2",
+        )
+        repo_link.pack(side="left", padx=(px(4), 0))
+        repo_link.bind("<Button-1>", lambda _e: open_url_safe(REPO_URL))
+        repo_link.bind("<Enter>", lambda _e: repo_link.configure(fg=PRIMARY_HOVER))
+        repo_link.bind("<Leave>", lambda _e: repo_link.configure(fg=PRIMARY))
+
+        upd_row = tk.Frame(pad_in, bg=CARD)
+        upd_row.pack(fill="x", pady=(0, px(2)))
+        upd_status = tk.Label(
+            pad_in,
+            text="",
+            font=(FONT, 8),
+            fg=SUB,
+            bg=CARD,
+            anchor="w",
+            wraplength=wrap_w,
+            justify="left",
+        )
+        upd_state = {"url": RELEASES_URL, "busy": False}
+
+        def _open_release():
+            open_url_safe(upd_state["url"])
+
+        btn_dl = flat_btn(
+            upd_row,
+            tr("settings_open_release"),
+            _open_release,
+            primary=True,
+            width=0,
+            padx=12,
+            pady=5,
+        )
+
+        def _do_check_update():
+            if upd_state["busy"]:
+                return
+            upd_state["busy"] = True
+            btn_upd.configure(state="disabled")
+            try:
+                btn_dl.pack_forget()
+            except Exception:
+                pass
+            upd_status.configure(text=tr("settings_checking_update"), fg=SUB)
+            _sync_s()
+
+            def _bg():
+                res = check_app_update(APP_VERSION)
+
+                def _ui():
+                    if not dlg.winfo_exists():
+                        return
+                    upd_state["busy"] = False
+                    btn_upd.configure(state="normal")
+                    if not res.get("ok"):
+                        upd_status.configure(text=tr("settings_update_fail", err=res.get("error", "")), fg=DANGER)
+                    elif res.get("has_update"):
+                        upd_state["url"] = str(res.get("url") or RELEASES_URL)
+                        upd_status.configure(
+                            text=tr("settings_update_found", latest=res.get("latest", ""), cur=APP_VERSION),
+                            fg=OK,
+                        )
+                        btn_dl.pack(side="left", padx=(px(8), 0))
+                    else:
+                        upd_status.configure(
+                            text=tr("settings_update_latest", ver=res.get("latest") or APP_VERSION),
+                            fg=OK,
+                        )
+                    _sync_s()
+
+                post(_ui)
+
+            threading.Thread(target=_bg, daemon=True).start()
+
+        btn_upd = flat_btn(
+            upd_row,
+            tr("settings_check_update"),
+            _do_check_update,
+            width=0,
+            padx=14,
+            pady=5,
+            bg=_PAL["SEC_BG"],
+            fg=_PAL["SEC_FG"],
+            hover=_PAL["SEC_HOVER"],
+            outline=_PAL["SEC_BD"],
+        )
+        btn_upd.pack(side="left")
+        _desc_lbl(pad_in, tr("tip_update"), pad_top=3, pad_bot=2)
+        upd_status.pack(anchor="w", pady=(px(2), 0))
 
         tk.Label(
             pad_in,
@@ -5444,8 +6050,11 @@ def run_gui() -> int:
             _sync_s()
             dlg.after(80, _sync_s)
             dlg.after(260, _sync_s)
-            _dx = -20000 if _silent_dlg else root.winfo_rootx() + max(0, (root.winfo_width() - _dw) // 2)
-            _dy = -20000 if _silent_dlg else root.winfo_rooty() + max(0, (root.winfo_height() - _dh) // 2)
+            _rx, _ry = root.winfo_rootx(), root.winfo_rooty()
+            _cx = max(0, (sw - _dw) // 2) if _rx < -1000 else max(0, min(sw - _dw, _rx + max(0, (root.winfo_width() - _dw) // 2)))
+            _cy = max(0, (sh - _dh) // 3) if _ry < -1000 else max(0, min(sh - _dh, _ry + max(0, (root.winfo_height() - _dh) // 2)))
+            _dx = -20000 if _silent_dlg else _cx
+            _dy = -20000 if _silent_dlg else _cy
             dlg.geometry(f"{_dw}x{_dh}+{_dx}+{_dy}")
         except Exception:
             pass
@@ -5792,23 +6401,19 @@ def run_gui() -> int:
     root.after(20, _layout_hero)
 
     def _resync_loop():
-        """内容尺寸变化（扫描结果写入、换行重排）后重新同步滚动区，避免底部被裁。"""
+        """内容尺寸变化时按缓存键轻柔同步滚动区，避免无意义重绘造成闪烁。"""
         try:
             fn = W.get("_sync_scroll")
             if fn:
-                W["_scroll_key"] = None
                 fn()
-            hl = W.get("_layout_hero")
-            if hl:
-                hl()
         except Exception:
             pass
         try:
-            root.after(400, _resync_loop)
+            root.after(600, _resync_loop)
         except Exception:
             pass
 
-    root.after(400, _resync_loop)
+    root.after(600, _resync_loop)
     log(tr("log_startup"), "dim")
     log(tr("log_startup_tip"), "dim")
     if _rules_lines:
@@ -5843,6 +6448,8 @@ def run_gui() -> int:
     elif os.environ.get("AGYFIX_SETTINGS_TEST") == "1":
         root.after(250, lambda: open_settings())
     if os.environ.get("AGYFIX_SELFTEST") == "1":
+        if os.environ.get("AGYFIX_FEEDBACK_TEST") == "1":
+            root.after(250, lambda: _show_feedback_dialog("- Antigravity Manager v2.42.0: No known gate signature"))
         if os.environ.get("AGYFIX_DLG_TEST") == "1":
             _dmode = (os.environ.get("AGYFIX_DLG_MODE") or "consent").strip().lower()
             if _dmode == "full":
@@ -5926,7 +6533,7 @@ def run_gui() -> int:
         if shot:
             _delay = 3400
         if os.environ.get("AGYFIX_SETTINGS_TEST") == "1":
-            _delay = 4800
+            _delay = 5800
         if os.environ.get("AGYFIX_SWITCH_TEST"):
             _delay = 4600
         root.after(_delay, _selftest_close)
