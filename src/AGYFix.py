@@ -342,11 +342,23 @@ STRINGS = {
         "msg_browse_all": "所有文件",
         "msg_startup_fail": "AGY Fix 启动失败",
         "disc_title": "AGY Fix 免责声明与使用须知",
-        "disc_heading_consent": "使用前请完整阅读并同意本声明",
-        "disc_sub_consent": "滚动到底部后可点击“我已阅读并同意”；不同意将退出程序。",
-        "disc_sub_view": "本工具与 Google 无任何关系，仅作学习交流。",
+        "disc_heading_consent": "使用前请阅读并同意核心免责声明",
+        "disc_sub_consent": "以下为完整版（v2）的 8 条核心要点；勾选确认后可点“我已阅读并同意”，不同意将退出程序。",
+        "disc_sub_view": "本工具与 Google、Microsoft 无任何关系，仅作学习交流。",
         "disc_agree": "我已阅读并同意",
         "disc_decline": "不同意并退出",
+        "disc_view_full": "查看完整声明",
+        "disc_brief_check": "我已阅读并理解上述 8 项核心要点，同意并自愿承担使用风险",
+        "disc_brief_body": (
+            "1. 软件性质与用途：本软件为独立开发的第三方本地文件检测、分析与兼容性调试工具，仅限个人学习、研究与兼容性排查；不提供破解、盗版分发、账号共享、付费功能解锁或代充服务。\n"
+            "2. 无关联与商标声明：与 Google LLC、Alphabet Inc.、Microsoft Corporation 及相关团队无任何隶属、授权或背书关系；涉及的产品名称与商标均归各自权利人所有。\n"
+            "3. 底层文件修改：点击修复后将直接修改本地可执行文件（如 language_server.exe、agy.exe）或扩展脚本（main.js、extension.js）本体；目标软件自动更新会覆盖修改。\n"
+            "4. 备份与三层回滚：修改前自动创建 .agybak 备份，并支持明文 JSON 撤销日志（Undo Journal）三层回滚；若无有效备份或日志，部分目标（如 language_server.exe 主程序）无法无损逆向还原，仅能通过官方安装包或更新恢复。\n"
+            "5. 服务端与封禁风险：仅修改本地分支判断，不会改变远程服务器状态、风控策略或配额；服务端仍可能限制、冻结或封禁账号，本软件不保证免于限制或封禁，且可能违反第三方服务条款。\n"
+            "6. 签名失效与杀软误报：修改文件会导致数字签名失效与哈希变更；本软件自身为未签名 PyInstaller 打包产物，可能触发系统告警或杀软启发式误报，请自行核实来源与校验哈希。\n"
+            "7. 离线与零遥测：默认完全离线、零遥测，不收集或上传账号、路径或日志；仅在您主动点击「网络诊断」或自配 https:// rules_url 时发起网络请求。\n"
+            "8. 开源免费与免责：依据 GNU GPL-3.0 免费开源，按“现状（AS IS）”提供、无任何担保、风险自担；再分发须保留完整版权、开源许可与免责声明。"
+        ),
         "disc_hint_scroll": "请向下滚动，阅读完整声明",
         "disc_hint_ready": "已滚动到底部，可以同意",
         "disc_close": "关闭",
@@ -575,11 +587,23 @@ STRINGS = {
         "msg_browse_all": "All files",
         "msg_startup_fail": "AGY Fix failed to start",
         "disc_title": "AGY Fix Disclaimer & Terms of Use",
-        "disc_heading_consent": "Read and Accept Before Use",
-        "disc_sub_consent": "Scroll to the bottom to enable \"I Have Read and Agree\"; declining will exit the program.",
-        "disc_sub_view": "Not affiliated with Google. For study and exchange only.",
+        "disc_heading_consent": "Review and Accept Key Disclaimer Terms",
+        "disc_sub_consent": "Summary of the 8 core points from Disclaimer v2. Check the box to agree, or decline to exit.",
+        "disc_sub_view": "Not affiliated with Google or Microsoft. For study and exchange only.",
         "disc_agree": "I Have Read and Agree",
         "disc_decline": "Decline and Exit",
+        "disc_view_full": "View Full Disclaimer",
+        "disc_brief_check": "I have read and understood these 8 key points and assume all risks",
+        "disc_brief_body": (
+            "1. Nature & Purpose: An independent third-party local file inspection, analysis, and compatibility debugging tool solely for personal study, research, and troubleshooting — NOT cracking, piracy, account sharing, paid-feature unlocking, or recharge services.\n"
+            "2. No Affiliation & Trademarks: Not affiliated with, authorized, or endorsed by Google LLC, Alphabet Inc., Microsoft Corporation, or their product teams. All product names and trademarks belong to their respective owners.\n"
+            "3. Low-Level File Changes: Applying fixes directly modifies local executables (e.g., language_server.exe, agy.exe) or extension scripts (main.js, extension.js). Target auto-updates will overwrite these changes.\n"
+            "4. Backup & 3-Tier Rollback: Automatically creates .agybak backups before writing and supports plain-JSON Undo Journal 3-tier rollback. Without a valid backup or Undo Journal, certain targets (e.g., manager / language_server.exe) cannot be losslessly reversed and must be restored via the official installer or updater.\n"
+            "5. Server & Ban Risks: Alters local logic only and does NOT change remote server states, risk controls, or quotas. Servers may still restrict, suspend, or ban accounts. No guarantee against restrictions or bans; use may violate third-party Terms of Service.\n"
+            "6. Signatures & Antivirus Alerts: Modified files lose digital signatures and change hashes. As an unsigned PyInstaller build, this tool itself may trigger OS warnings or heuristic antivirus false positives. Verify the source and hashes before use.\n"
+            "7. Offline & Zero Telemetry: Runs offline by default with zero telemetry — no account, path, or log data is collected or uploaded. Outbound requests occur ONLY when you click \"Network Check\" or configure an https:// rules_url.\n"
+            "8. Free, Open-Source & AS IS: Free and open-source under GNU GPL-3.0, provided \"AS IS\" without warranty of any kind, at your own risk. Redistribution must retain all copyright, license, and disclaimer notices."
+        ),
         "disc_hint_scroll": "Scroll down to read the full notice",
         "disc_hint_ready": "Reached the bottom — you can agree now",
         "disc_close": "Close",
@@ -5496,8 +5520,9 @@ def run_gui() -> int:
             root.after(80, refresh_all)
 
     # ---- 免责声明弹窗 ----
-    def _disclaimer_dialog(consent: bool = False) -> bool:
-        dlg = tk.Toplevel(root, bg=CARD)
+    def _disclaimer_dialog(consent: bool = False, parent=None) -> bool:
+        owner = parent if (parent is not None and parent.winfo_exists()) else root
+        dlg = tk.Toplevel(owner, bg=CARD)
         dlg.title(tr("disc_heading_consent") if consent else tr("disc_title"))
         _silent_dlg = _silent_selftest and not os.environ.get("AGYFIX_DLG_SHOT")
         if _silent_dlg:
@@ -5505,13 +5530,13 @@ def run_gui() -> int:
                 dlg.attributes("-alpha", 0.0)
             except Exception:
                 pass
-        _dw = min(px(760), sw - px(40))
-        _dh = min(px(620), sh - px(90))
+        _dw = min(px(740 if consent else 760), sw - px(40))
+        _dh = min(px(580 if consent else 620), sh - px(90))
         _dlg_x = -20000 if _silent_dlg else max(0, (sw - _dw) // 2)
         _dlg_y = -20000 if _silent_dlg else max(0, (sh - _dh) // 3)
         dlg.geometry(f"{_dw}x{_dh}+{_dlg_x}+{_dlg_y}")
-        dlg.minsize(min(px(640), sw - px(40)), min(px(480), sh - px(90)))
-        dlg.transient(root)
+        dlg.minsize(min(px(620 if consent else 640), sw - px(40)), min(px(460 if consent else 480), sh - px(90)))
+        dlg.transient(owner)
         try:
             if not _silent_dlg:
                 dlg.grab_set()
@@ -5519,7 +5544,7 @@ def run_gui() -> int:
             pass
 
         head = tk.Frame(dlg, bg=CARD)
-        head.pack(fill="x", padx=px(20), pady=(px(16), px(8)))
+        head.pack(fill="x", padx=px(20), pady=(px(16), px(6)))
         tk.Frame(head, bg=PRIMARY, width=px(4), height=px(22)).pack(side="left", padx=(0, px(10)))
         tk.Label(
             head,
@@ -5534,6 +5559,8 @@ def run_gui() -> int:
             font=(FONT, 8),
             fg=SUB,
             bg=CARD,
+            wraplength=max(px(280), _dw - px(48)),
+            justify="left",
         ).pack(anchor="w", padx=px(20), pady=(0, px(10)))
 
         wrap = tk.Frame(dlg, bg=_PAL["PATH_BG"], highlightthickness=1, highlightbackground=BORDER)
@@ -5550,7 +5577,7 @@ def run_gui() -> int:
             padx=px(14),
             pady=px(12),
             spacing1=px(3),
-            spacing3=px(5),
+            spacing3=px(8 if consent else 5),
             cursor="arrow",
             height=8,
             width=20,
@@ -5559,11 +5586,12 @@ def run_gui() -> int:
         dsb.pack(side="right", fill="y", padx=(px(6), px(6)))
         txt.pack(side="left", fill="both", expand=True)
         txt.configure(yscrollcommand=dsb.set)
-        body_text = disclaimer_text()
+        body_text = tr("disc_brief_body") if consent else disclaimer_text()
         try:
             dlg.update_idletasks()
             dlg.update()
             _f9 = tkfont.Font(font=(FONT, 9))
+            _f9b = tkfont.Font(font=(FONT, 9, "bold"))
             _avail = txt.winfo_width() - px(34)
             if _avail < px(180):
                 _avail = px(600)
@@ -5574,27 +5602,41 @@ def run_gui() -> int:
                     _out_lines.append("")
                     continue
                 _cur = ""
+                _m_hdr = re.match(r"^\d+\.\s*[^：:]+[：:]", _para) if consent else None
+                _hdr_end = _m_hdr.end() if _m_hdr else 0
+                _pos = 0
                 for _tok in _toks_re.findall(_para):
                     if _tok.isspace():
+                        _pos += len(_tok)
                         if _cur:
                             _cur += " "
                         continue
                     _trial = _cur + _tok
-                    if _f9.measure(_trial) <= _avail or not _cur:
+                    _meas_f = _f9b if (consent and _pos < _hdr_end) else _f9
+                    if _meas_f.measure(_trial) <= _avail or not _cur:
                         _cur = _trial
                     else:
                         _out_lines.append(_cur.rstrip())
                         _cur = _tok
+                    _pos += len(_tok)
                 if _cur:
                     _out_lines.append(_cur.rstrip())
             txt.configure(wrap="none")
             txt.insert("1.0", "\n".join(_out_lines))
         except Exception:
             txt.insert("1.0", body_text)
+        if consent:
+            try:
+                txt.tag_configure("hdr", font=(FONT, 9, "bold"), foreground=TEXT)
+                for _li in range(1, int(txt.index("end-1c").split(".")[0]) + 1):
+                    _line = txt.get(f"{_li}.0", f"{_li}.end")
+                    _m = re.match(r"^(\d+\.\s*[^：:]+[：:])", _line)
+                    if _m:
+                        txt.tag_add("hdr", f"{_li}.0", f"{_li}.{_m.end(1)}")
+            except Exception:
+                pass
         txt.configure(state="disabled")
 
-        bar = tk.Frame(dlg, bg=CARD)
-        bar.pack(fill="x", padx=px(20), pady=px(14))
         result = {"ok": not consent}
 
         def _closed():
@@ -5604,51 +5646,103 @@ def run_gui() -> int:
         dlg.protocol("WM_DELETE_WINDOW", _closed)
 
         if consent:
+            agree_var = tk.BooleanVar(value=False)
+            chk_row = tk.Frame(dlg, bg=CARD)
+            chk_row.pack(fill="x", padx=px(20), pady=(px(10), px(2)))
+
+            bar = tk.Frame(dlg, bg=CARD)
+            bar.pack(fill="x", padx=px(20), pady=(px(10), px(14)))
+
             def _agree():
+                if not agree_var.get():
+                    return
                 result["ok"] = True
                 dlg.destroy()
 
+            def _view_full():
+                _disclaimer_dialog(consent=False, parent=dlg)
+                if dlg.winfo_exists() and not _silent_dlg:
+                    try:
+                        dlg.lift()
+                        dlg.grab_set()
+                        dlg.focus_force()
+                    except Exception:
+                        pass
+
+            btn_full = flat_btn(
+                bar, tr("disc_view_full"), _view_full, width=0, padx=14, pady=7,
+                bg=_PAL["SEC_BG"], fg=_PAL["SEC_FG"], hover=_PAL["SEC_HOVER"], outline=_PAL["SEC_BD"],
+            )
+            btn_full.pack(side="left")
+
+            _dis_bg = _PAL["DIV"]
+            _dis_fg = MUTED
             btn_agree = flat_btn(
-                bar, tr("disc_agree"), _agree, primary=True, width=12, padx=16, pady=7,
-                bg="#e2e8f0", fg="#94a3b8", hover="#e2e8f0",
+                bar, tr("disc_agree"), _agree, primary=True, width=0, padx=16, pady=7,
+                bg=_dis_bg, fg=_dis_fg, hover=_dis_bg,
             )
             btn_agree.configure(font=(FONT, 9, "bold"), state="disabled")
-            btn_agree.pack(side="right", padx=(0, 8))
-            btn_decline = flat_btn(bar, tr("disc_decline"), _closed, width=11, padx=14, pady=7, bg="#ffffff", fg="#475569", hover="#f1f5f9", outline="#dbe2ea")
-            btn_decline.pack(side="right", padx=(0, 10))
-            hint_lbl = tk.Label(bar, text=tr("disc_hint_scroll"), font=(FONT, 8), fg=WARN, bg=CARD)
-            hint_lbl.pack(side="left")
+            btn_agree.pack(side="right")
 
-            def _tick():
-                if not dlg.winfo_exists():
-                    return
-                try:
-                    if txt.yview()[1] >= 0.999 and str(btn_agree.cget("state")) != "normal":
-                        btn_agree.configure(state="normal", bg=PRIMARY, fg="#ffffff", activebackground=PRIMARY_HOVER)
-                        hint_lbl.configure(text=tr("disc_hint_ready"), fg=OK)
-                except Exception:
-                    pass
-                dlg.after(200, _tick)
+            btn_decline = flat_btn(
+                bar, tr("disc_decline"), _closed, width=0, padx=14, pady=7,
+                bg=_PAL["SEC_BG"], fg=_PAL["SEC_FG"], hover=_PAL["SEC_HOVER"], outline=_PAL["SEC_BD"],
+            )
+            btn_decline.pack(side="right", padx=(0, px(10)))
 
-            dlg.after(150, _tick)
+            def _toggle_agree():
+                if agree_var.get():
+                    btn_agree.configure(state="normal", bg=PRIMARY, fg="#ffffff", activebackground=PRIMARY_HOVER)
+                else:
+                    btn_agree.configure(state="disabled", bg=_dis_bg, fg=_dis_fg, activebackground=_dis_bg)
+
+            chk = tk.Checkbutton(
+                chk_row,
+                text=tr("disc_brief_check"),
+                variable=agree_var,
+                command=_toggle_agree,
+                font=(FONT, 9),
+                fg=TEXT,
+                bg=CARD,
+                activebackground=CARD,
+                activeforeground=TEXT,
+                selectcolor=_PAL["INPUT_BG"],
+                highlightthickness=0,
+                bd=0,
+                anchor="w",
+                justify="left",
+                wraplength=max(px(280), _dw - px(64)),
+                cursor="hand2",
+            )
+            chk.pack(anchor="w")
         else:
+            bar = tk.Frame(dlg, bg=CARD)
+            bar.pack(fill="x", padx=px(20), pady=px(14))
             btn_close = flat_btn(bar, tr("disc_close"), _closed, primary=True, width=10, padx=16, pady=7)
             btn_close.pack(side="right")
 
         shot = os.environ.get("AGYFIX_DLG_SHOT", "") if os.environ.get("AGYFIX_SELFTEST") == "1" else ""
         if os.environ.get("AGYFIX_AUDIT") == "1" and os.environ.get("AGYFIX_SELFTEST") == "1":
             def _audit_dlg():
+                _tag = "AUDIT_DLG" if consent else "AUDIT_DLG_FULL"
                 try:
-                    audit_widgets(dlg, "AUDIT_DLG")
+                    audit_widgets(dlg, _tag)
+                    _items = [k for k in bar.winfo_children() if k.winfo_ismapped()]
+                    _items.sort(key=lambda w: w.winfo_rootx())
+                    _ov = False
+                    for _i in range(len(_items) - 1):
+                        if _items[_i].winfo_rootx() + _items[_i].winfo_width() > _items[_i + 1].winfo_rootx() + 1:
+                            _ov = True
+                    print(f"{_tag}_BAR overlap={_ov}")
                 except Exception as e:
-                    print("AUDIT_DLG_FAIL", e)
+                    print(f"{_tag}_FAIL", e)
                 result["ok"] = True
                 try:
                     dlg.destroy()
                 except Exception:
                     pass
 
-            dlg.after(1100, _audit_dlg)
+            dlg.after(800, _audit_dlg)
         elif shot:
             def _grab_dlg():
                 try:
@@ -5750,7 +5844,13 @@ def run_gui() -> int:
         root.after(250, lambda: open_settings())
     if os.environ.get("AGYFIX_SELFTEST") == "1":
         if os.environ.get("AGYFIX_DLG_TEST") == "1":
-            root.after(250, lambda: _disclaimer_dialog(consent=True))
+            _dmode = (os.environ.get("AGYFIX_DLG_MODE") or "consent").strip().lower()
+            if _dmode == "full":
+                root.after(250, lambda: _disclaimer_dialog(consent=False))
+            elif _dmode == "both":
+                root.after(250, lambda: (_disclaimer_dialog(consent=True), _disclaimer_dialog(consent=False)))
+            else:
+                root.after(250, lambda: _disclaimer_dialog(consent=True))
         if os.environ.get("AGYFIX_SWITCH_TEST"):
             root.after(2400, lambda: apply_language(os.environ.get("AGYFIX_SWITCH_TEST", "en") or "en"))
         shot = os.environ.get("AGYFIX_SHOT", "")
@@ -5821,6 +5921,8 @@ def run_gui() -> int:
             root.destroy()
 
         _delay = 2500
+        if os.environ.get("AGYFIX_DLG_TEST") == "1":
+            _delay = 3600
         if shot:
             _delay = 3400
         if os.environ.get("AGYFIX_SETTINGS_TEST") == "1":
