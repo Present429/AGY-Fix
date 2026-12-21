@@ -2344,6 +2344,36 @@ def _analyze_js_target(a: Analysis, data: bytes) -> Analysis:
     return a
 
 
+_BIN_SCAN_LOCK = threading.Lock()
+
+
+def _finditer_starts(rx: "re.Pattern[bytes]", data, chunk: int = 4 << 20, overlap: int = 4096) -> List[int]:
+    """分片正则扫描并按时间预算让出 GIL，避免扫描大二进制时卡住 GUI 进度条与动画。"""
+    n = len(data)
+    if n <= chunk:
+        return [m.start() for m in rx.finditer(data)]
+    out: List[int] = []
+    seen = set()
+    pos = 0
+    last_y = time.perf_counter()
+    while pos < n:
+        end = min(n, pos + chunk + overlap)
+        for m in rx.finditer(data, pos, end):
+            s = m.start()
+            if (s < pos + chunk or end == n) and s not in seen:
+                seen.add(s)
+                out.append(s)
+        if end == n:
+            break
+        pos += chunk
+        now = time.perf_counter()
+        if now - last_y >= 0.012:
+            time.sleep(0.001)
+            last_y = time.perf_counter()
+    out.sort()
+    return out
+
+
 def _scan_gate_list(gates: List[Gate], data: bytes) -> Tuple[List[Tuple[Gate, int, int]], List[Tuple[Gate, int]], int]:
     """一组 Gate 的静态扫描：返回 (plan, patched_hits, matched_form_count)。
 
@@ -2353,16 +2383,17 @@ def _scan_gate_list(gates: List[Gate], data: bytes) -> Tuple[List[Tuple[Gate, in
     plan: List[Tuple[Gate, int, int]] = []
     patched_hits: List[Tuple[Gate, int]] = []
     matched = 0
-    for g in gates:
-        u = [m.start() for m in g.sig.finditer(data)]
-        p = [m.start() for m in g.patched.finditer(data)]
-        if u:
-            matched += 1
-            for ms in u:
-                plan.append((g, ms + g.offset, ms))
-        elif p:
-            matched += 1
-            patched_hits.append((g, p[0]))
+    with _BIN_SCAN_LOCK:
+        for g in gates:
+            u = _finditer_starts(g.sig, data)
+            p = _finditer_starts(g.patched, data)
+            if u:
+                matched += 1
+                for ms in u:
+                    plan.append((g, ms + g.offset, ms))
+            elif p:
+                matched += 1
+                patched_hits.append((g, p[0]))
     return plan, patched_hits, matched
 
 
@@ -4470,7 +4501,7 @@ def run_gui() -> int:
         _bw, _bh = px(104), px(6)
         progress = tk.Canvas(utility_in, width=_bw, height=_bh, bg=CARD, highlightthickness=0, bd=0)
         progress.pack(side="right", padx=(px(10), px(10)))
-        _prog_state = {"on": False, "pos": 0.0, "after": None}
+        _prog_state = {"on": False, "pos": 0.0, "t0": 0.0, "after": None}
 
         def _prog_draw():
             try:
@@ -4497,9 +4528,10 @@ def run_gui() -> int:
                 if not progress.winfo_exists():
                     _prog_state["after"] = None
                     return
-                _prog_state["pos"] = (_prog_state["pos"] + 0.045) % 1.0
+                # 基于单调时钟推进，避免偶发调度抖动导致进度条停顿或忽快忽慢
+                _prog_state["pos"] = ((time.perf_counter() - _prog_state["t0"]) / 1.05) % 1.0
                 _prog_draw()
-                _prog_state["after"] = root.after(30, _prog_tick)
+                _prog_state["after"] = root.after(20, _prog_tick)
             except Exception:
                 _prog_state["after"] = None
 
@@ -4508,8 +4540,9 @@ def run_gui() -> int:
                 return
             _prog_state["on"] = True
             _prog_state["pos"] = 0.0
+            _prog_state["t0"] = time.perf_counter()
             _prog_draw()
-            _prog_state["after"] = root.after(30, _prog_tick)
+            _prog_state["after"] = root.after(20, _prog_tick)
 
         def _prog_stop():
             _prog_state["on"] = False
@@ -4862,12 +4895,6 @@ def run_gui() -> int:
                 elif not allow_dyn and a.status == "unknown" and t.kind in ("manager", "agy"):
                     log(tr("log_dyn_disabled", title=target_title(t)), "dim")
 
-            with concurrent.futures.ThreadPoolExecutor(max_workers=len(TARGETS)) as ex:
-                futs = [ex.submit(_scan_one, t) for t in TARGETS]
-                for fut in concurrent.futures.as_completed(futs):
-                    t, a = fut.result()
-                    post(lambda _t=t, _a=a: _emit_one(_t, _a))
-
             def done():
                 set_busy_local(False)
                 if os.environ.get("AGYFIX_SETTINGS_TEST") == "1" and not state.get("_st_settings"):
@@ -4881,7 +4908,14 @@ def run_gui() -> int:
                 if bad_targets:
                     root.after(200, lambda bt=bad_targets: _maybe_prompt_feedback(bt, dedupe=True))
 
-            post(done)
+            try:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=len(TARGETS)) as ex:
+                    futs = [ex.submit(_scan_one, t) for t in TARGETS]
+                    for fut in concurrent.futures.as_completed(futs):
+                        t, a = fut.result()
+                        post(lambda _t=t, _a=a: _emit_one(_t, _a))
+            finally:
+                post(done)
 
         threading.Thread(target=work, daemon=True).start()
 
